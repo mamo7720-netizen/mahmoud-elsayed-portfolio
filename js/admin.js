@@ -19,7 +19,8 @@
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("loginStatus", "Signing in…");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const { data, error } = await client.auth.signInWithPassword(values);
+    const timeout = new Promise((resolve) => setTimeout(() => resolve({ data: {}, error: new Error("The authentication service did not respond. Check your connection or disable the browser shield for this site, then try again.") }), 12000));
+    const { data, error } = await Promise.race([client.auth.signInWithPassword(values), timeout]);
     if (error) {
       const message = error.message?.toLowerCase().includes("email not confirmed")
         ? "Confirm your email first, then try again."
