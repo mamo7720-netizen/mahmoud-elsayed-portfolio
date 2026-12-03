@@ -100,8 +100,10 @@ img {
 @media (hover: hover) and (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor a,
-  body.has-custom-cursor button {
-    cursor: none;
+  body.has-custom-cursor button,
+  body.has-custom-cursor input,
+  body.has-custom-cursor textarea {
+    cursor: url("../assets/cursors/chrome-arrow.svg") 4 4, auto;
   }
 }
 
@@ -112,7 +114,7 @@ img {
   left: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0;
+  display: none !important;
   transition: opacity 0.3s ease;
 }
 
