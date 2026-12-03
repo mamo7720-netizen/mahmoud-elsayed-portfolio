@@ -17,6 +17,12 @@
     const { error } = await client.auth.signInWithPassword(values);
     if (error) setStatus("loginStatus", "Unable to sign in. Check your credentials."); else await requireAdmin();
   });
+  document.getElementById("signupForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); setStatus("signupStatus", "Creating account…");
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const { error } = await client.auth.signUp({ email: values.email, password: values.password });
+    setStatus("signupStatus", error ? error.message : "Account created. Check your email, then sign in.");
+  });
   document.getElementById("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); await requireAdmin(); });
   async function loadProjects() {
     const { data, error } = await client.from("projects").select("*").order("sort_order");

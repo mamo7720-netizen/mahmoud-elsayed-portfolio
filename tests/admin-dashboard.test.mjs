@@ -5,5 +5,6 @@ import assert from "node:assert/strict";
 const root = resolve(import.meta.dirname, "..");
 const admin = readFileSync(resolve(root, "admin.html"), "utf8");
 assert.match(admin, /id="adminLogin"/);
+assert.match(admin, /id="signupForm"/);
 assert.match(admin, /id="projectForm"/);
 assert.match(admin, /id="messagesList"/);
