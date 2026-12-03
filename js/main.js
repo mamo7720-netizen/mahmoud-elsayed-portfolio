@@ -403,6 +403,8 @@
 
     document.addEventListener("mouseover", (e) => {
       const labeledTarget = e.target.closest("[data-cursor]");
+      ring.classList.toggle("is-pill", Boolean(e.target.closest(".physics-pill")));
+      ring.classList.toggle("is-card", Boolean(e.target.closest(".work-card")));
       if (labeledTarget) {
         const text = labeledTarget.getAttribute("data-cursor");
         ring.classList.add("is-active");
@@ -418,6 +420,8 @@
       if (e.target.closest("[data-cursor]")) {
         ring.classList.remove("is-active");
       }
+      if (e.target.closest(".physics-pill")) ring.classList.remove("is-pill");
+      if (e.target.closest(".work-card")) ring.classList.remove("is-card");
       if (e.target.closest("a, button")) {
         ring.classList.remove("is-hover");
       }
