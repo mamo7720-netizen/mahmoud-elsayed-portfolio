@@ -138,7 +138,7 @@ img {
   background: rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 24px rgba(26, 59, 255, 0.12);
   backdrop-filter: blur(4px);
-  transition: width 0.45s var(--ease-expo), height 0.45s var(--ease-expo), border-radius 0.45s var(--ease-expo), background-color 0.35s var(--ease-expo), border-color 0.35s var(--ease-expo), transform 0.45s var(--ease-expo), opacity 0.3s ease;
+  transition: opacity 0.3s ease;
 }
 
 .cursor-ring::before,
@@ -160,53 +160,11 @@ img {
   height: 1px;
 }
 
-.cursor-ring.is-hover {
-  width: 62px;
-  height: 62px;
-  background-color: rgba(26, 59, 255, 0.12);
-  border-color: var(--accent);
-}
-
-.cursor-ring.is-active {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  background-color: var(--accent);
-  border-color: var(--accent);
-  transform: translate(-50%, -50%) rotate(8deg);
-  box-shadow: 0 14px 34px rgba(26, 59, 255, 0.3);
-}
-
-.cursor-ring.is-active::before,
-.cursor-ring.is-active::after {
-  opacity: 0;
-  transform: scale(0);
-}
-
 .cursor-label {
-  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #ffffff;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.cursor-ring.is-active .cursor-label {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cursor-ring.is-pill {
-  border-radius: 16px;
-  border-style: dashed;
-}
-
-.cursor-ring.is-card {
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
+  display: none;
 }
 
 /* ==================== PRELOADER CURTAIN (ROYAL BLUE + CLIP-PATH) ==================== */

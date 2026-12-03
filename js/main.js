@@ -401,31 +401,8 @@
     }
     requestAnimationFrame(loop);
 
-    document.addEventListener("mouseover", (e) => {
-      const labeledTarget = e.target.closest("[data-cursor]");
-      ring.classList.toggle("is-pill", Boolean(e.target.closest(".physics-pill")));
-      ring.classList.toggle("is-card", Boolean(e.target.closest(".work-card")));
-      if (labeledTarget) {
-        const text = labeledTarget.getAttribute("data-cursor");
-        ring.classList.add("is-active");
-        if (label) label.textContent = text || "";
-        return;
-      }
-      if (e.target.closest("a, button")) {
-        ring.classList.add("is-hover");
-      }
-    });
-
-    document.addEventListener("mouseout", (e) => {
-      if (e.target.closest("[data-cursor]")) {
-        ring.classList.remove("is-active");
-      }
-      if (e.target.closest(".physics-pill")) ring.classList.remove("is-pill");
-      if (e.target.closest(".work-card")) ring.classList.remove("is-card");
-      if (e.target.closest("a, button")) {
-        ring.classList.remove("is-hover");
-      }
-    });
+    // Keep one recognizable brand skin everywhere. The cursor never changes
+    // size, shape, label, or color over links, buttons, cards, or pills.
 
     /* Subtle magnetic pull on .magnetic buttons */
     document.querySelectorAll(".magnetic").forEach((el) => {
