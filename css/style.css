@@ -103,7 +103,7 @@ img {
   body.has-custom-cursor button,
   body.has-custom-cursor input,
   body.has-custom-cursor textarea {
-    cursor: url("../assets/cursors/chrome-arrow.svg") 4 4, auto;
+    cursor: auto;
   }
 }
 
