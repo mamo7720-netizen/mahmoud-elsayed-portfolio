@@ -9,7 +9,12 @@
     const user = data.session?.user;
     const isAdmin = user?.app_metadata?.role === "admin";
     loginView.hidden = Boolean(isAdmin); app.hidden = !isAdmin;
-    if (isAdmin) { await Promise.all([loadProjects(), loadMessages()]); }
+    if (isAdmin) {
+      setStatus("loginStatus", "");
+      await Promise.allSettled([loadProjects(), loadMessages()]);
+    } else if (user) {
+      setStatus("loginStatus", "Your account is signed in but is not an admin account.");
+    }
   }
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("loginStatus", "Signing in…");
@@ -20,7 +25,7 @@
         ? "Confirm your email first, then try again."
         : error.message || "Unable to sign in.";
       setStatus("loginStatus", message);
-    } else await requireAdmin();
+    } else { setStatus("loginStatus", "Signed in. Loading dashboard…"); await requireAdmin(); }
   });
   document.getElementById("resetPasswordButton").addEventListener("click", async () => {
     const email = document.querySelector('#loginForm input[name="email"]').value.trim();
