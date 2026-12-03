@@ -15,7 +15,12 @@
     event.preventDefault(); setStatus("loginStatus", "Signing in…");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
     const { error } = await client.auth.signInWithPassword(values);
-    if (error) setStatus("loginStatus", "Unable to sign in. Check your credentials."); else await requireAdmin();
+    if (error) {
+      const message = error.message?.toLowerCase().includes("email not confirmed")
+        ? "Confirm your email first, then try again."
+        : error.message || "Unable to sign in.";
+      setStatus("loginStatus", message);
+    } else await requireAdmin();
   });
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("signupStatus", "Creating account…");
