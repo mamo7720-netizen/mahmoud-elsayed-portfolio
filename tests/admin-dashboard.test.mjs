@@ -8,4 +8,5 @@ assert.match(admin, /id="adminLogin"/);
 assert.match(admin, /id="signupForm"/);
 assert.match(admin, /id="projectForm"/);
 assert.match(admin, /id="messagesList"/);
+assert.match(admin, /id="resetPasswordButton"/);
 assert.match(readFileSync(resolve(root, "js/admin.js"), "utf8"), /error\.message/);

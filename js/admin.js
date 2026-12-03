@@ -22,6 +22,15 @@
       setStatus("loginStatus", message);
     } else await requireAdmin();
   });
+  document.getElementById("resetPasswordButton").addEventListener("click", async () => {
+    const email = document.querySelector('#loginForm input[name="email"]').value.trim();
+    if (!email) { setStatus("loginStatus", "Enter your email first."); return; }
+    setStatus("loginStatus", "Sending reset email…");
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}`
+    });
+    setStatus("loginStatus", error ? error.message : "Password reset email sent. Check your inbox.");
+  });
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("signupStatus", "Creating account…");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
