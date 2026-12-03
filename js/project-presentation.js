@@ -1,4 +1,4 @@
-(function () {
+function initProjectPresentation() {
   const params = new URLSearchParams(window.location.search);
   const project = (window.PORTFOLIO_PROJECTS || []).find((item) => item.id === params.get("id")) || window.PORTFOLIO_PROJECTS?.[0];
   if (!project) return;
@@ -64,4 +64,10 @@
     if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
   }), { threshold: 0.12 });
   document.querySelectorAll(".reveal-on-scroll").forEach((element) => observer.observe(element));
-})();
+}
+window.addEventListener("portfolio-projects-loaded", () => {
+  const images = document.getElementById("presentationImages");
+  if (images) images.replaceChildren();
+  initProjectPresentation();
+});
+initProjectPresentation();
