@@ -12,9 +12,11 @@ function initProjectPresentation() {
   let activeImage = 0;
   let zoom = 1;
   document.title = `${project.title} — Project Presentation`;
+  document.body.dataset.layout = config.layout || "feature";
   $("presentationTitle").textContent = project.title;
   $("presentationCategory").textContent = [project.categoryLabel, config.client, config.year].filter(Boolean).join(" · ");
   $("presentationDescription").textContent = project.desc;
+  $("presentationClosing").textContent = config.closing || "Thanks for exploring.";
   $("presentationBehance").href = project.behanceUrl || "#";
   orderedImages.forEach((src, index) => {
     const figure = document.createElement("figure");
