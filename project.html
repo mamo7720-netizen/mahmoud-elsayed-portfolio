@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07152d" />
+    <title>Project Presentation</title>
+    <link rel="stylesheet" href="css/style.css?v=project-presentation-1" />
+    <link rel="stylesheet" href="css/project-presentation.css?v=project-presentation-1" />
+  </head>
+  <body class="project-presentation-page">
+    <main id="projectPresentation" class="presentation-shell" aria-label="Project presentation">
+      <header class="presentation-header">
+        <a class="presentation-back" href="index.html#work" aria-label="Back to selected work">← Back to work</a>
+        <div class="presentation-heading">
+          <span id="presentationCategory" class="presentation-eyebrow">PROJECT</span>
+          <h1 id="presentationTitle">Loading project…</h1>
+        </div>
+        <div class="presentation-actions">
+          <a id="presentationBehance" class="presentation-link" href="#" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+          <button id="fullscreenButton" class="presentation-button" type="button" aria-label="Enter fullscreen">⛶ <span>Fullscreen</span></button>
+        </div>
+      </header>
+
+      <section id="presentationFeed" class="presentation-feed" aria-label="Project presentation images">
+        <div id="presentationImages" class="presentation-images"></div>
+      </section>
+
+      <footer class="presentation-footer">
+        <p id="presentationDescription"></p>
+        <p class="presentation-hint">Scroll to explore · Press F for fullscreen · Esc to exit</p>
+      </footer>
+    </main>
+    <script src="js/projects-data.js?v=project-presentation-1"></script>
+    <script src="js/project-presentation.js?v=project-presentation-1"></script>
+  </body>
+</html>

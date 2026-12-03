@@ -26,7 +26,8 @@ window.PORTFOLIO_PROJECTS = [
     desc: "A speculative advertising campaign exploring how QNB’s everyday banking solutions create more room for movement, travel, shopping, and the moments that matter. The visual direction combines QNB’s blue-and-magenta palette with cinematic lifestyle scenes, bold Arabic headlines, and product-focused compositions.",
     ratioHint: "Campaign Visuals",
     tags: ["Advertising Campaign", "Social Media", "Art Direction", "Key Visuals"],
-    behanceUrl: "https://www.behance.net/gallery/258189035/QNB-MAKE-ROOM-FOR-MORE-Advertising-Campaign"
+    behanceUrl: "https://www.behance.net/gallery/258189035/QNB-MAKE-ROOM-FOR-MORE-Advertising-Campaign",
+    presentationUrl: "project.html?id=slot-01"
   },
   {
     id: "slot-02",

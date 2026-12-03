@@ -215,7 +215,12 @@
       card.addEventListener("click", () => {
         const id = card.getAttribute("data-project-id");
         const project = window.PORTFOLIO_PROJECTS.find((p) => p.id === id);
-        if (project) openProjectModal(project);
+          if (!project) return;
+          if (project.status === "published" && project.presentationUrl) {
+            window.location.href = project.presentationUrl;
+            return;
+          }
+          openProjectModal(project);
       });
 
       /* Subtle tilt on desktop pointer only (disabled on touch & reduced motion) */
