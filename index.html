@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahmoud Elsayed — Social Media &amp; Visual Identity Designer</title>
+  <meta name="description" content="Portfolio of Mahmoud Elsayed — Graphic Designer specializing in Social Media Design, Visual Identity, and Brand Systems." />
+
+  <!-- Google Fonts: Editorial Pairing (Plus Jakarta Sans + Instrument Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Custom Magnetic Cursor (Desktop) -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true">
+    <span class="cursor-label"></span>
+  </div>
+
+  <!-- Editorial Preloader Curtain (Royal Blue + Smooth Reveal) -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-brand-mask">
+        <div class="preloader-brand" id="preloaderBrand">MAHMOUD<span>.</span></div>
+      </div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloaderBar"></div>
+      </div>
+      <div class="preloader-meta">
+        <span>VISUAL IDENTITY</span>
+        <span id="preloaderPercent">0%</span>
+        <span>SOCIAL MEDIA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#top" class="brand-logo magnetic" data-cursor="TOP">
+        <span class="brand-text">MAHMOUD</span><span class="brand-dot">.</span>
+      </a>
+
+      <button type="button" class="menu-trigger magnetic" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" data-cursor="MENU">
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fullscreen Navigation Drawer -->
+  <nav class="nav-overlay" id="navOverlay" aria-hidden="true">
+    <div class="nav-overlay-bg"></div>
+    <div class="nav-overlay-content">
+      <div class="nav-links-col">
+        <span class="nav-kicker" data-i18n="nav.navigation">NAVIGATION</span>
+        <ul class="nav-list">
+          <li><a href="#top" class="nav-link" data-index="01" data-i18n="nav.home">Home</a></li>
+          <li><a href="#services" class="nav-link" data-index="02" data-i18n="nav.services">Services</a></li>
+          <li><a href="#work" class="nav-link" data-index="03" data-i18n="nav.work">Selected Work</a></li>
+          <li><a href="#about" class="nav-link" data-index="04" data-i18n="nav.about">About Studio</a></li>
+          <li><a href="#pricing" class="nav-link" data-index="05" data-i18n="nav.pricing">Pricing Plan</a></li>
+          <li><a href="#contact" class="nav-link" data-index="06" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="nav-info-col">
+        <span class="nav-kicker" data-i18n="nav.direct">DIRECT CONTACT</span>
+        <a href="mailto:mamo288206@gmail.com" class="nav-email">mamo288206@gmail.com</a>
+        <p class="nav-tagline" data-i18n="nav.tagline">Social Media Design &amp; Visual Identity Studio crafting scroll-stopping brands.</p>
+        <div class="nav-socials">
+          <a href="https://www.behance.net/mahmoudmouhamed3" target="_blank" rel="noopener noreferrer">Behance</a>
+          <a href="https://www.instagram.com/mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.linkedin.com/in/mahmoud-el-sayed-383b48451" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://www.tiktok.com/@mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer">TikTok</a>
+          <a href="https://www.facebook.com/profile.php?id=61597076212814" target="_blank" rel="noopener noreferrer">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero-section">
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <div class="hero-container">
+        <!-- Editorial Stacked Title Behind & Around Portrait -->
+        <div class="hero-stage" id="heroStage">
+          <div class="hero-serif-row" data-parallax="0.025">
+            <span class="reveal-mask"><span class="hero-serif hero-serif-left reveal-hero" data-stagger="0">I’m</span></span>
+            <span class="reveal-mask"><span class="hero-serif hero-serif-right reveal-hero" data-stagger="1">graphic</span></span>
+          </div>
+
+          <h1 class="hero-display-word" data-parallax="0.04">
+            <span class="reveal-mask"><span class="word-part word-left reveal-hero" data-stagger="2">DESI</span></span>
+            <span class="reveal-mask"><span class="word-part word-right reveal-hero" data-stagger="3">GNER</span></span>
+          </h1>
+
+          <!-- Portrait Layer (Overlaps the big typography just like reference) -->
+          <div class="hero-portrait-wrap" data-parallax="-0.03">
+            <div class="hero-portrait-halo" aria-hidden="true"></div>
+            <div class="hero-portrait-enter reveal-hero" data-stagger="2">
+              <div class="hero-portrait-float">
+                <img
+                  src="assets/images/portrait-firefly.png"
+                  onerror="this.onerror=null; this.src='assets/images/portrait-placeholder.svg'; this.classList.add('is-placeholder');"
+                  alt="Mahmoud Elsayed — Graphic Designer"
+                  class="hero-portrait"
+                  id="heroPortrait"
+                />
+              </div>
+            </div>
+            <!-- Floating CTA pill over bottom chest of portrait -->
+            <a href="#contact" class="hero-cta-pill magnetic reveal-hero" data-stagger="4" data-cursor="CHAT">
+              <span>LET’S CHAT</span>
+              <svg class="arrow-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom Left & Right Editorial Captions -->
+        <div class="hero-bottom-meta">
+          <div class="hero-meta-left reveal-hero" data-stagger="5">
+            <span class="meta-dash" aria-hidden="true"></span>
+            <p>
+              SPECIALIZED IN SOCIAL MEDIA DESIGN, VISUAL IDENTITY, AND BRAND SYSTEMS.
+            </p>
+          </div>
+          <div class="hero-meta-right reveal-hero" data-stagger="6">
+            <p>
+              Crafting scroll-stopping visuals and memorable brand identities that help businesses stand out and convert.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BLUE BAND: ALL YOUR DESIGN NEEDS ==================== -->
+    <section class="blue-band" id="services">
+      <div class="blue-band-inner">
+        <div class="blue-band-header">
+          <div class="blue-band-title-wrap reveal-up" data-scroll-parallax="-0.04">
+            <h2 class="blue-band-title">
+              <span class="reveal-mask"><span class="title-sans reveal-line">ALL YOUR</span></span>
+              <span class="reveal-mask"><span class="title-serif reveal-line">design needs</span></span>
+            </h2>
+          </div>
+
+          <div class="blue-band-aside reveal-up">
+            <p data-i18n="services.desc">
+              Every visual touchpoint under one creative roof — built for clarity, consistency, and high visual impact.
+            </p>
+            <a href="#contact" class="white-pill-btn magnetic" data-cursor="BOOK">
+              <span data-i18n="services.cta">BOOK A CALL</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive Physics Pills Stage -->
+        <div class="pills-arena" id="pillsArena" aria-label="Interactive design services">
+          <div class="pills-hint" data-i18n="services.hint">Drag &amp; toss the pills — click any to explore</div>
+          <!-- Pills are positioned dynamically by js/physics-pills.js -->
+          <button type="button" class="physics-pill" data-service="Social Media" data-i18n="pill.social">Social Media</button>
+          <button type="button" class="physics-pill" data-service="Visual Identity" data-i18n="pill.identity">Visual Identity</button>
+          <button type="button" class="physics-pill" data-service="Logos" data-i18n="pill.logos">Logos</button>
+          <button type="button" class="physics-pill" data-service="Brand Guidelines" data-i18n="pill.guidelines">Brand Guidelines</button>
+          <button type="button" class="physics-pill" data-service="Ad Creatives" data-i18n="pill.ads">Ad Creatives</button>
+          <button type="button" class="physics-pill" data-service="Packaging" data-i18n="pill.packaging">Packaging</button>
+          <button type="button" class="physics-pill" data-service="Art Direction" data-i18n="pill.direction">Art Direction</button>
+          <button type="button" class="physics-pill" data-service="Campaigns" data-i18n="pill.campaigns">Campaigns</button>
+          <button type="button" class="physics-pill" data-service="Print Design" data-i18n="pill.print">Print Design</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KINETIC MARQUEE STRIP ==================== -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <span>VISUAL IDENTITY</span><span class="star">✦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
+        <span>LOGO SYSTEMS</span><span class="star">✦</span>
+        <span>BRAND GUIDELINES</span><span class="star">✦</span>
+        <span>ART DIRECTION</span><span class="star">✦</span>
+        <span>VISUAL IDENTITY</span><span class="star">✦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
+        <span>LOGO SYSTEMS</span><span class="star">✦</span>
+        <span>BRAND GUIDELINES</span><span class="star">✦</span>
+        <span>ART DIRECTION</span><span class="star">✦</span>
+        <span>VISUAL IDENTITY</span><span class="star">✦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
+        <span>LOGO SYSTEMS</span><span class="star">✦</span>
+        <span>BRAND GUIDELINES</span><span class="star">✦</span>
+        <span>ART DIRECTION</span><span class="star">✦</span>
+        <span>VISUAL IDENTITY</span><span class="star">✦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
+        <span>LOGO SYSTEMS</span><span class="star">✦</span>
+        <span>BRAND GUIDELINES</span><span class="star">✦</span>
+        <span>ART DIRECTION</span><span class="star">✦</span>
+      </div>
+    </div>
+
+    <!-- ==================== SELECTED WORK (READY SLOTS FOR FUTURE PROJECTS) ==================== -->
+    <section class="work-section" id="work">
+      <div class="section-container">
+        <div class="section-head-split reveal-up">
+          <div>
+            <span class="eyebrow">PORTFOLIO ARCHIVE</span>
+            <h2 class="editorial-heading">
+              <span class="reveal-mask"><span class="eh-sans reveal-line">SELECTED</span></span>
+              <span class="reveal-mask"><span class="eh-serif reveal-line">work</span></span>
+            </h2>
+          </div>
+
+          <div class="work-head-right">
+            <p class="section-lead" data-i18n="work.lead">
+              Dedicated showcase slots ready for upcoming Social Media &amp; Visual Identity case studies. Click any frame to preview structure or visit Behance for live work.
+            </p>
+            <div class="filter-tabs" role="tablist" aria-label="Filter projects">
+              <button type="button" class="filter-tab is-active" data-filter="all" data-i18n="work.filterAll">All</button>
+              <button type="button" class="filter-tab" data-filter="identity" data-i18n="work.filterIdentity">Visual Identity</button>
+              <button type="button" class="filter-tab" data-filter="social" data-i18n="work.filterSocial">Social Media</button>
+              <button type="button" class="filter-tab" data-filter="branding" data-i18n="work.filterBranding">Logos &amp; Print</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staggered Editorial Grid rendered from js/projects-data.js -->
+        <div class="work-grid" id="workGrid"></div>
+
+        <div class="work-footer-cta reveal-up">
+          <a href="https://www.behance.net/mahmoudmouhamed3" target="_blank" rel="noopener noreferrer" class="outline-pill-btn magnetic" data-cursor="BEHANCE">
+            <span data-i18n="work.behanceCta">VIEW FULL ARCHIVE ON BEHANCE</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT & PROCESS SECTION ==================== -->
+    <section class="about-section" id="about">
+      <div class="section-container">
+        <div class="about-grid">
+          <div class="about-left reveal-up">
+            <span class="eyebrow">ABOUT THE STUDIO</span>
+            <h2 class="editorial-heading">
+              <span class="reveal-mask"><span class="eh-sans reveal-line">MAHMOUD</span></span>
+              <span class="reveal-mask"><span class="eh-serif reveal-line">elsayed</span></span>
+            </h2>
+            <div class="about-badge-card">
+              <div class="pulse-dot"></div>
+              <span>Available for freelance &amp; brand retainers</span>
+            </div>
+          </div>
+
+          <div class="about-right reveal-up">
+            <p class="about-statement">
+              I design cohesive visual identities and high-converting social media systems that make audiences stop scrolling and remember your brand.
+            </p>
+            <div class="process-steps">
+              <div class="process-card reveal-up" data-stagger="0">
+                <span class="step-num">01</span>
+                <h3>Discovery &amp; Strategy</h3>
+                <p>Understanding your audience, market positioning, and visual tone before a single pixel moves.</p>
+              </div>
+              <div class="process-card reveal-up" data-stagger="1">
+                <span class="step-num">02</span>
+                <h3>Concept &amp; Art Direction</h3>
+                <p>Exploring typography, color systems, and signature graphic motifs tailored to your brand.</p>
+              </div>
+              <div class="process-card reveal-up" data-stagger="2">
+                <span class="step-num">03</span>
+                <h3>Execution &amp; Delivery</h3>
+                <p>Polished final assets, social templates, and complete brand guidelines ready to launch.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRICING PLAN SECTION (MATCHES REFERENCE FOOTER TEASER) ==================== -->
+    <section class="pricing-section" id="pricing">
+      <div class="section-container">
+        <div class="pricing-header reveal-up">
+          <span class="eyebrow">INVESTMENT</span>
+          <h2 class="editorial-heading center-heading">
+            <span class="reveal-mask"><span class="eh-sans reveal-line">PRICING</span></span>
+            <span class="reveal-mask"><span class="eh-serif reveal-line">plan</span></span>
+          </h2>
+          <p class="pricing-sub">
+            Flexible packages crafted for startups, creators, and growing brands.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="price-card reveal-up" data-stagger="0">
+            <div class="price-top">
+              <span class="price-tag" data-i18n="pricing.p1Tag">SOCIAL KICKSTART</span>
+              <h3 data-i18n="pricing.p1Title">Social Media Kit</h3>
+              <p class="price-desc" data-i18n="pricing.p1Desc">High-impact campaign visuals &amp; consistent feed aesthetics.</p>
+            </div>
+            <ul class="price-features">
+              <li data-i18n="pricing.p1F1">12 Custom Social Media Posts</li>
+              <li data-i18n="pricing.p1F2">Story &amp; Reel Cover Templates</li>
+              <li data-i18n="pricing.p1F3">Visual Grid &amp; Color Consistency</li>
+              <li data-i18n="pricing.p1F4">Print &amp; Web-Ready Exports</li>
+            </ul>
+            <a href="#contact" class="price-btn magnetic" data-i18n="pricing.cta">REQUEST QUOTE</a>
+          </article>
+
+          <article class="price-card is-featured reveal-up" data-stagger="1">
+            <div class="featured-ribbon" data-i18n="pricing.popular">MOST POPULAR</div>
+            <div class="price-top">
+              <span class="price-tag" data-i18n="pricing.p2Tag">BRAND IDENTITY</span>
+              <h3 data-i18n="pricing.p2Title">Complete Visual Identity</h3>
+              <p class="price-desc" data-i18n="pricing.p2Desc">Everything your brand needs to look unforgettable from day one.</p>
+            </div>
+            <ul class="price-features">
+              <li data-i18n="pricing.p2F1">Primary Logo + Responsive Marks</li>
+              <li data-i18n="pricing.p2F2">Color Palette &amp; Typography System</li>
+              <li data-i18n="pricing.p2F3">Brand Patterns &amp; Art Direction</li>
+              <li data-i18n="pricing.p2F4">Comprehensive Brand Guidelines PDF</li>
+            </ul>
+            <a href="#contact" class="price-btn is-primary magnetic" data-i18n="pricing.cta">REQUEST QUOTE</a>
+          </article>
+
+          <article class="price-card reveal-up" data-stagger="2">
+            <div class="price-top">
+              <span class="price-tag" data-i18n="pricing.p3Tag">FULL LAUNCH</span>
+              <h3 data-i18n="pricing.p3Title">Identity + Social Retainer</h3>
+              <p class="price-desc" data-i18n="pricing.p3Desc">End-to-end brand creation paired with ongoing monthly social creative.</p>
+            </div>
+            <ul class="price-features">
+              <li data-i18n="pricing.p3F1">Full Visual Identity System</li>
+              <li data-i18n="pricing.p3F2">Monthly Social Campaign Designs</li>
+              <li data-i18n="pricing.p3F3">Ad Creatives &amp; Packaging Add-ons</li>
+              <li data-i18n="pricing.p3F4">Priority Turnaround &amp; Support</li>
+            </ul>
+            <a href="#contact" class="price-btn magnetic" data-i18n="pricing.cta">REQUEST QUOTE</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT & FOOTER ==================== -->
+    <footer class="contact-section" id="contact">
+      <div class="section-container">
+        <div class="contact-hero reveal-up">
+          <span class="eyebrow">LET’S BUILD SOMETHING ICONIC</span>
+          <h2 class="contact-big-title">
+            <span class="reveal-mask"><span class="eh-sans reveal-line">START A</span></span>
+            <span class="reveal-mask"><span class="eh-serif reveal-line">project</span></span>
+          </h2>
+
+          <div class="contact-actions">
+            <a href="mailto:mamo288206@gmail.com" class="contact-email-pill magnetic" data-cursor="EMAIL">
+              <span>mamo288206@gmail.com</span>
+            </a>
+            <button type="button" class="copy-email-btn magnetic" id="copyEmailBtn" data-i18n="contact.copy">
+              COPY EMAIL
+            </button>
+          </div>
+        </div>
+
+        <div class="social-cards-grid reveal-up">
+          <a href="https://www.behance.net/mahmoudmouhamed3" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">Behance</span>
+            <span class="social-handle">/mahmoudmouhamed3</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.instagram.com/mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">Instagram</span>
+            <span class="social-handle">@mahmoudelsayed.studio</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.linkedin.com/in/mahmoud-el-sayed-383b48451" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">LinkedIn</span>
+            <span class="social-handle">Mahmoud El-Sayed</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.tiktok.com/@mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">TikTok</span>
+            <span class="social-handle">@mahmoudelsayed.studio</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.facebook.com/profile.php?id=61597076212814" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">Facebook</span>
+            <span class="social-handle">Mahmoud Elsayed Studio</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://mahmoudelsayedstudio.github.io" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
+            <span class="social-platform">Website</span>
+            <span class="social-handle">mahmoudelsayedstudio.github.io</span>
+            <span class="social-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="copyright" data-i18n="footer.copy">© 2026 Mahmoud Elsayed Studio. All rights reserved.</p>
+          <a href="#top" class="back-to-top" data-i18n="footer.top">BACK TO TOP ↑</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Project Slot Preview Modal -->
+  <div class="project-modal" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+      <div class="modal-visual" id="modalVisual"></div>
+      <div class="modal-body">
+        <span class="modal-cat" id="modalCat"></span>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-meta" id="modalMeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/projects-data.js"></script>
+  <script src="js/physics-pills.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
