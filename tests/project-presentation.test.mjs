@@ -9,6 +9,7 @@ const main = readFileSync(resolve(root, "js/main.js"), "utf8");
 assert.match(data, /presentationUrl:/, "published projects need a presentation URL");
 assert.match(main, /presentationUrl/, "project cards need to navigate to the presentation page");
 assert.ok(
-  readFileSync(resolve(root, "project.html"), "utf8").includes("presentationFeed"),
-  "the presentation page must expose an accessible presentation root"
+  readFileSync(resolve(root, "project.html"), "utf8").includes("presentationGrid"),
+  "the presentation page must expose a project grid"
 );
+assert.match(readFileSync(resolve(root, "project.html"), "utf8"), /projectLightbox/);

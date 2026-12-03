@@ -34,3 +34,28 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .presentation-slide { opacity: 1; transform: none; transition: none; } }
+
+/* Gallery mode: keep the portfolio's light editorial identity while giving every image room. */
+.project-presentation-page { background: var(--bg); color: var(--ink); }
+.presentation-button { border-color: var(--border-strong); background: var(--bg); color: var(--ink); }
+.presentation-button:hover, .presentation-button:focus-visible { background: var(--accent-soft); }
+.presentation-grid { width: min(1180px, 100%); margin: 1.5rem auto 0; }
+.presentation-images { display: grid; grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: repeat(2, minmax(180px, 27vw)); gap: 1rem; }
+.presentation-slide { position: relative; min-width: 0; min-height: 0; height: auto; display: block; overflow: hidden; padding: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-elevated); box-shadow: 0 18px 45px rgba(11,13,20,.1); cursor: zoom-in; }
+.presentation-slide.presentation-feature { grid-row: 1 / span 2; }
+.presentation-slide img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease-expo); }
+.presentation-slide:hover img { transform: scale(1.035); }
+.presentation-footer p { color: var(--ink-muted); }
+.lightbox-open { overflow: hidden; }
+.project-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 4rem 5rem 5rem; background: rgba(11,13,20,.92); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 250ms ease, visibility 250ms ease; }
+.project-lightbox.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.lightbox-stage { width: min(90vw, 1400px); height: min(82vh, 900px); display: grid; place-items: center; overflow: auto; }
+.lightbox-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; transition: transform 200ms ease; }
+.lightbox-close, .lightbox-arrow, .lightbox-toolbar button { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.lightbox-close { position: absolute; top: 1.25rem; right: 1.25rem; width: 46px; height: 46px; border-radius: 50%; font-size: 1.8rem; }
+.lightbox-arrow { position: absolute; top: 50%; width: 48px; height: 48px; border-radius: 50%; font-size: 1.25rem; }
+.lightbox-previous { left: 1.25rem; } .lightbox-next { right: 1.25rem; }
+.lightbox-toolbar { position: absolute; bottom: 1.25rem; display: flex; align-items: center; gap: .5rem; padding: .5rem; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(11,13,20,.7); }
+.lightbox-toolbar button { min-width: 40px; min-height: 36px; padding: .35rem .7rem; border-radius: 999px; }
+.lightbox-toolbar button:hover, .lightbox-toolbar button:focus-visible, .lightbox-close:hover, .lightbox-arrow:hover { background: var(--accent); }
+@media (max-width: 700px) { .presentation-images { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 42vw); } .presentation-slide.presentation-feature { grid-row: 1 / span 2; grid-column: 1 / -1; } .project-lightbox { padding: 3rem 1rem 5rem; } .lightbox-arrow { width: 40px; height: 40px; } .lightbox-previous { left: .5rem; } .lightbox-next { right: .5rem; } }
