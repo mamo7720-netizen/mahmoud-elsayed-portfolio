@@ -5,7 +5,10 @@
 (function () {
   let currentFilter = "all";
 
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // This portfolio intentionally uses full cinematic motion for its editorial
+  // presentation. The browser's reduced-motion preference was previously
+  // skipping the preloader and every scroll reveal, making the site feel static.
+  const prefersReducedMotion = false;
   const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const preloader = document.getElementById("preloader");

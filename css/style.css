@@ -1907,19 +1907,4 @@ html[dir="rtl"] .hero-cta-pill:hover .arrow-icon {
   .cursor-ring {
     display: none !important;
   }
-
-  .hero-portrait-float,
-  .hero-ambient-glow,
-  .hero-portrait-halo,
-  .marquee-track,
-  .pulse-dot {
-    animation: none !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }
