@@ -31,16 +31,6 @@
     });
     setStatus("loginStatus", error ? error.message : "Password reset email sent. Check your inbox.");
   });
-  document.getElementById("signupForm").addEventListener("submit", async (event) => {
-    event.preventDefault(); setStatus("signupStatus", "Creating account…");
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const { error } = await client.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
-    });
-    setStatus("signupStatus", error ? error.message : "Account created. Check your email, then sign in.");
-  });
   document.getElementById("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); await requireAdmin(); });
   async function loadProjects() {
     const { data, error } = await client.from("projects").select("*").order("sort_order");
@@ -57,8 +47,14 @@
     const form = event.currentTarget; const values = Object.fromEntries(new FormData(form).entries());
     const cover = form.elements.cover.files[0]; const gallery = [...form.elements.gallery.files];
     const upload = async (file) => { const path = `${crypto.randomUUID()}-${file.name}`; const result = await client.storage.from("project-assets").upload(path, file, { upsert: false }); if (result.error) throw result.error; return client.storage.from("project-assets").getPublicUrl(path).data.publicUrl; };
-    try { const coverUrl = await upload(cover); const galleryUrls = await Promise.all(gallery.map(upload)); const record = { title: values.title, slug: values.slug, category: values.category, description: values.description, behance_url: values.behance_url || null, cover_url: coverUrl, gallery_urls: [coverUrl, ...galleryUrls], published: values.published === "on" }; const { error } = await client.from("projects").insert(record); if (error) throw error; form.reset(); setStatus("projectStatus", "Project saved."); await loadProjects(); } catch (error) { setStatus("projectStatus", error.message || "Could not save project."); }
+    try { const coverUrl = await upload(cover); const galleryUrls = await Promise.all(gallery.map(upload)); const record = { title: values.title, slug: values.slug, category: values.category, description: values.description, behance_url: values.behance_url || null, cover_url: coverUrl, gallery_urls: [coverUrl, ...galleryUrls], presentation_config: { client: values.client || "", year: values.year || "", layout: values.layout || "feature" }, published: values.published === "on" }; const { error } = await client.from("projects").insert(record); if (error) throw error; form.reset(); renderPreview(); setStatus("projectStatus", "Project saved."); await loadProjects(); } catch (error) { setStatus("projectStatus", error.message || "Could not save project."); }
   });
+  const form = document.getElementById("projectForm");
+  const preview = document.getElementById("projectPreview");
+  function renderPreview() { const values = Object.fromEntries(new FormData(form).entries()); preview.innerHTML = `<span class="eyebrow">LIVE PREVIEW</span><strong>${values.title || "Untitled project"}</strong><p>${values.category || "Category"}${values.client ? ` · ${values.client}` : ""}${values.year ? ` · ${values.year}` : ""}</p><small>${values.description || "Add a short introduction for clients."}</small>`; }
+  form.querySelectorAll("input, textarea, select").forEach((field) => field.addEventListener("input", renderPreview));
+  document.getElementById("previewProjectButton").addEventListener("click", () => { renderPreview(); setStatus("projectStatus", "Preview updated. Save the project to open its public presentation."); });
+  renderPreview();
   client.auth.onAuthStateChange(() => requireAdmin());
   requireAdmin();
 })();

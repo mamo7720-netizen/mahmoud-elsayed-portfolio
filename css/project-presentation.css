@@ -59,3 +59,20 @@
 .lightbox-toolbar button { min-width: 40px; min-height: 36px; padding: .35rem .7rem; border-radius: 999px; }
 .lightbox-toolbar button:hover, .lightbox-toolbar button:focus-visible, .lightbox-close:hover, .lightbox-arrow:hover { background: var(--accent); }
 @media (max-width: 700px) { .presentation-images { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 42vw); } .presentation-slide.presentation-feature { grid-row: 1 / span 2; grid-column: 1 / -1; } .project-lightbox { padding: 3rem 1rem 5rem; } .lightbox-arrow { width: 40px; height: 40px; } .lightbox-previous { left: .5rem; } .lightbox-next { right: .5rem; } }
+
+/* Client-facing case study layout: editorial, image-first, and never crops the artwork. */
+.presentation-shell { max-width: 1540px; margin: 0 auto; padding: clamp(1rem, 3vw, 3.5rem); }
+.presentation-header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+.presentation-heading h1 { font-size: clamp(2rem, 5vw, 5.5rem); letter-spacing: -.06em; line-height: 1; text-wrap: balance; }
+.presentation-intro { width: min(720px, 100%); margin: clamp(2rem, 6vw, 6rem) 0 2rem; }
+.presentation-kicker { margin: 0 0 .8rem; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.presentation-description { margin: 0; color: var(--ink-muted); font-size: clamp(1.05rem, 1.7vw, 1.35rem); line-height: 1.55; text-wrap: pretty; }
+.presentation-grid { width: 100%; margin-top: 0; }
+.presentation-images { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto; gap: clamp(.7rem, 1.5vw, 1.35rem); }
+.presentation-slide, .presentation-slide.presentation-feature { grid-column: span 6; grid-row: auto; background: var(--bg-elevated); border-radius: 10px; }
+.presentation-slide:first-child { grid-column: 1 / -1; }
+.presentation-slide img { height: auto; max-height: 82vh; object-fit: contain; background: var(--bg-elevated); }
+.presentation-slide:hover img { transform: scale(1.015); }
+.presentation-footer { border-top: 1px solid var(--border); margin-top: clamp(3rem, 8vw, 8rem); padding: 1.5rem 0; }
+.presentation-thanks { font-size: clamp(1.5rem, 3vw, 3rem); font-weight: 700; letter-spacing: -.04em; color: var(--ink) !important; }
+@media (max-width: 700px) { .presentation-images { grid-template-columns: 1fr; } .presentation-slide, .presentation-slide:first-child { grid-column: 1; } .presentation-heading h1 { font-size: clamp(2.1rem, 12vw, 4rem); } }

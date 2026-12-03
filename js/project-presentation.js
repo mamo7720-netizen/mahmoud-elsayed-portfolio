@@ -3,6 +3,8 @@
   const project = (window.PORTFOLIO_PROJECTS || []).find((item) => item.id === params.get("id")) || window.PORTFOLIO_PROJECTS?.[0];
   if (!project) return;
   const images = project.images?.length ? project.images : [project.image];
+  const config = project.presentationConfig || {};
+  const orderedImages = config.order?.length ? config.order.map((index) => images[index]).filter(Boolean) : images;
   const $ = (id) => document.getElementById(id);
   const imageList = $("presentationImages");
   const lightbox = $("projectLightbox");
@@ -11,10 +13,10 @@
   let zoom = 1;
   document.title = `${project.title} — Project Presentation`;
   $("presentationTitle").textContent = project.title;
-  $("presentationCategory").textContent = project.categoryLabel;
+  $("presentationCategory").textContent = [project.categoryLabel, config.client, config.year].filter(Boolean).join(" · ");
   $("presentationDescription").textContent = project.desc;
   $("presentationBehance").href = project.behanceUrl || "#";
-  images.forEach((src, index) => {
+  orderedImages.forEach((src, index) => {
     const figure = document.createElement("figure");
     figure.className = `presentation-slide reveal-on-scroll${index === 0 ? " presentation-feature" : ""}`;
     figure.setAttribute("aria-label", `Image ${index + 1} of ${images.length}`);
@@ -23,13 +25,13 @@
     imageList.appendChild(figure);
   });
   function updateLightbox() {
-    lightboxImage.src = images[activeImage];
+    lightboxImage.src = orderedImages[activeImage];
     lightboxImage.alt = `${project.title} — visual ${activeImage + 1}`;
     lightboxImage.style.transform = `scale(${zoom})`;
     $("zoomLevel").textContent = `${Math.round(zoom * 100)}%`;
   }
   function openLightbox(index) {
-    activeImage = (index + images.length) % images.length;
+    activeImage = (index + orderedImages.length) % orderedImages.length;
     zoom = 1;
     updateLightbox();
     lightbox.classList.add("is-open");
