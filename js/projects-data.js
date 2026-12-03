@@ -12,15 +12,21 @@ window.PORTFOLIO_PROJECTS = [
   {
     id: "slot-01",
     index: "01",
-    status: "slot",
-    image: "",
-    category: "identity",
-    categoryLabel: "Visual Identity",
-    title: "Visual Identity Case Study — Slot 01",
-    desc: "Reserved for your upcoming full brand identity showcase: logo system, typography, color palette & mockups.",
-    ratioHint: "1600 × 1100 PX",
-    tags: ["Logo Design", "Brand Book", "Art Direction"],
-    behanceUrl: "https://www.behance.net/mahmoudmouhamed3"
+    status: "published",
+    image: "assets/images/projects/qnb-make-room-for-more-01.jpg",
+    images: [
+      "assets/images/projects/qnb-make-room-for-more-01.jpg",
+      "assets/images/projects/qnb-make-room-for-more-02.jpg",
+      "assets/images/projects/qnb-make-room-for-more-03.jpg",
+      "assets/images/projects/qnb-make-room-for-more-04.jpg"
+    ],
+    category: "social",
+    categoryLabel: "Social Media",
+    title: "QNB — Make Room for More",
+    desc: "A speculative advertising campaign exploring how QNB’s everyday banking solutions create more room for movement, travel, shopping, and the moments that matter. The visual direction combines QNB’s blue-and-magenta palette with cinematic lifestyle scenes, bold Arabic headlines, and product-focused compositions.",
+    ratioHint: "Campaign Visuals",
+    tags: ["Advertising Campaign", "Social Media", "Art Direction", "Key Visuals"],
+    behanceUrl: "https://www.behance.net/gallery/258189035/QNB-MAKE-ROOM-FOR-MORE-Advertising-Campaign"
   },
   {
     id: "slot-02",

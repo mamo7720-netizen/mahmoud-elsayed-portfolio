@@ -252,7 +252,10 @@
     modalDesc.textContent = project.desc;
 
     if (project.status === "published" && project.image) {
-      modalVisual.innerHTML = `<img src="${project.image}" alt="${project.title}" />`;
+      const images = project.images?.length ? project.images : [project.image];
+      modalVisual.innerHTML = `<div class="modal-gallery">${images
+        .map((image, index) => `<img src="${image}" alt="${project.title} — visual ${index + 1}" loading="lazy" />`)
+        .join("")}</div>`;
     } else {
       modalVisual.innerHTML = `
         <div class="slot-blueprint">
