@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css?v=performance-10" />
+  <link rel="preload" as="image" href="assets/images/portrait.png?v=transparent-1" fetchpriority="high" />
 </head>
 <body>
   <!-- Custom Magnetic Cursor (Desktop) -->
@@ -106,8 +107,10 @@
               <div class="hero-portrait-float">
                 <img
                   src="assets/images/portrait.png?v=transparent-1"
+                  width="764"
+                  height="1024"
                   fetchpriority="high"
-                  decoding="async"
+                  decoding="sync"
                   onerror="this.onerror=null; this.src='assets/images/portrait-placeholder.svg'; this.classList.add('is-placeholder');"
                   alt="Mahmoud Elsayed — Graphic Designer"
                   class="hero-portrait"
@@ -430,8 +433,8 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/projects-data.js?v=performance-10"></script>
-  <script src="js/physics-pills.js?v=performance-10"></script>
-  <script src="js/main.js?v=performance-10"></script>
+  <script src="js/projects-data.js?v=performance-10" defer></script>
+  <script src="js/physics-pills.js?v=performance-10" defer></script>
+  <script src="js/main.js?v=performance-10" defer></script>
 </body>
 </html>
