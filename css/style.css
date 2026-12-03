@@ -631,9 +631,7 @@ html[dir="rtl"] .nav-link:hover {
   object-position: 50% 24%;
   display: block;
   border-radius: 0 0 2px 2px;
-  /* The source is a monochrome studio portrait with a white backdrop.
-     Multiply makes the white backdrop visually transparent over the layout. */
-  mix-blend-mode: multiply;
+  /* The PNG has a transparent background, so the layout remains visible around the subject. */
   filter: contrast(1.06) drop-shadow(0 20px 35px rgba(11, 13, 20, 0.14));
   transition: filter 0.55s var(--ease-expo), transform 0.65s var(--ease-expo);
 }
