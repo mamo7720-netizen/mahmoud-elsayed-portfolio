@@ -459,6 +459,7 @@
   /* ==================== BOOT ==================== */
   document.addEventListener("DOMContentLoaded", () => {
     renderWorkCards(false);
+    window.addEventListener("portfolio-projects-loaded", () => renderWorkCards(false));
     observeElements(document.querySelectorAll(".reveal-up"));
     initHeroParallax();
     initScrollParallax();

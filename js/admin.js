@@ -1,0 +1,40 @@
+(function () {
+  const client = window.getPortfolioSupabase?.();
+  const loginView = document.getElementById("adminLogin");
+  const app = document.getElementById("adminApp");
+  const setStatus = (id, text) => { const element = document.getElementById(id); if (element) element.textContent = text; };
+  if (!client) return;
+  async function requireAdmin() {
+    const { data } = await client.auth.getSession();
+    const user = data.session?.user;
+    const isAdmin = user?.app_metadata?.role === "admin";
+    loginView.hidden = Boolean(isAdmin); app.hidden = !isAdmin;
+    if (isAdmin) { await Promise.all([loadProjects(), loadMessages()]); }
+  }
+  document.getElementById("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); setStatus("loginStatus", "Signing in…");
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const { error } = await client.auth.signInWithPassword(values);
+    if (error) setStatus("loginStatus", "Unable to sign in. Check your credentials."); else await requireAdmin();
+  });
+  document.getElementById("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); await requireAdmin(); });
+  async function loadProjects() {
+    const { data, error } = await client.from("projects").select("*").order("sort_order");
+    const list = document.getElementById("projectsList"); if (error) { list.textContent = error.message; return; }
+    list.innerHTML = data.map((project) => `<article class="admin-list-item"><div><strong>${project.title}</strong><span>${project.category} · ${project.published ? "Published" : "Draft"}</span></div><button data-project="${project.id}" class="admin-ghost">Edit</button></article>`).join("") || "<p>No projects yet.</p>";
+  }
+  async function loadMessages() {
+    const { data, error } = await client.from("contact_messages").select("*").order("created_at", { ascending: false });
+    const list = document.getElementById("messagesList"); if (error) { list.textContent = error.message; return; }
+    list.innerHTML = data.map((item) => `<article class="admin-list-item admin-message"><div><strong>${item.name}</strong><span>${item.email} · ${item.status}</span><p>${item.message}</p></div></article>`).join("") || "<p>No inquiries yet.</p>";
+  }
+  document.getElementById("projectForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); setStatus("projectStatus", "Uploading…");
+    const form = event.currentTarget; const values = Object.fromEntries(new FormData(form).entries());
+    const cover = form.elements.cover.files[0]; const gallery = [...form.elements.gallery.files];
+    const upload = async (file) => { const path = `${crypto.randomUUID()}-${file.name}`; const result = await client.storage.from("project-assets").upload(path, file, { upsert: false }); if (result.error) throw result.error; return client.storage.from("project-assets").getPublicUrl(path).data.publicUrl; };
+    try { const coverUrl = await upload(cover); const galleryUrls = await Promise.all(gallery.map(upload)); const record = { title: values.title, slug: values.slug, category: values.category, description: values.description, behance_url: values.behance_url || null, cover_url: coverUrl, gallery_urls: [coverUrl, ...galleryUrls], published: values.published === "on" }; const { error } = await client.from("projects").insert(record); if (error) throw error; form.reset(); setStatus("projectStatus", "Project saved."); await loadProjects(); } catch (error) { setStatus("projectStatus", error.message || "Could not save project."); }
+  });
+  client.auth.onAuthStateChange(() => requireAdmin());
+  requireAdmin();
+})();
