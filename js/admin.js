@@ -25,7 +25,11 @@
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("signupStatus", "Creating account…");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const { error } = await client.auth.signUp({ email: values.email, password: values.password });
+    const { error } = await client.auth.signUp({
+      email: values.email,
+      password: values.password,
+      options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
+    });
     setStatus("signupStatus", error ? error.message : "Account created. Check your email, then sign in.");
   });
   document.getElementById("logoutButton").addEventListener("click", async () => { await client.auth.signOut(); await requireAdmin(); });
