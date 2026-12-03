@@ -117,47 +117,29 @@ img {
 }
 
 .cursor-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 5px rgba(26, 59, 255, 0.12), 0 0 20px rgba(26, 59, 255, 0.45);
-  transition: opacity 0.3s ease, width 0.3s var(--ease-expo), height 0.3s var(--ease-expo);
+  display: none;
 }
 
 .cursor-ring {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(26, 59, 255, 0.72);
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(26, 59, 255, 0.12);
-  backdrop-filter: blur(4px);
+  width: 48px;
+  height: 60px;
+  border: 0;
+  border-radius: 0;
+  transform: translate(-5px, -4px) rotate(-12deg);
+  background: linear-gradient(145deg, #ffffff 0%, #b9c6ff 17%, #2547ff 42%, #6728d9 72%, #101338 100%);
+  clip-path: polygon(0 0, 25% 100%, 45% 69%, 69% 95%, 84% 84%, 60% 56%, 100% 51%);
+  filter: drop-shadow(3px 5px 0 #11152f) drop-shadow(0 0 12px rgba(26, 59, 255, 0.55));
   transition: opacity 0.3s ease;
 }
 
-.cursor-ring::before,
-.cursor-ring::after {
+.cursor-ring::before {
   content: "";
   position: absolute;
-  background: var(--accent);
-  opacity: 0.75;
-  transition: transform 0.45s var(--ease-expo), opacity 0.25s ease;
-}
-
-.cursor-ring::before {
-  width: 1px;
-  height: 8px;
-}
-
-.cursor-ring::after {
-  width: 8px;
-  height: 1px;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(145deg, #273b92 0%, #12162e 72%);
+  clip-path: inherit;
+  transform: translate(4px, 6px);
 }
 
 .cursor-label {
