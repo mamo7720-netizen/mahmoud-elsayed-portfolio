@@ -378,10 +378,13 @@
 
     document.body.classList.add("has-custom-cursor");
 
-    let mouseX = -100;
-    let mouseY = -100;
-    let ringX = -100;
-    let ringY = -100;
+    // Show the branded skin immediately on entry, then hand control to the mouse.
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    dot.style.opacity = "1";
+    ring.style.opacity = "1";
 
     window.addEventListener("mousemove", (e) => {
       mouseX = e.clientX;
