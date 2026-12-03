@@ -54,7 +54,7 @@
   async function loadMessages() {
     const { data, error } = await client.from("contact_messages").select("*").order("created_at", { ascending: false });
     const list = document.getElementById("messagesList"); if (error) { list.textContent = error.message; return; }
-    list.innerHTML = data.map((item) => `<article class="admin-list-item admin-message"><div><strong>${item.name}</strong><span>${item.email} · ${item.status}</span><p>${item.message}</p></div></article>`).join("") || "<p>No inquiries yet.</p>";
+    list.innerHTML = data.map((item) => `<article class="admin-list-item admin-message"><div><strong>${item.name}</strong><span>${item.email}${item.company ? ` · ${item.company}` : ""}</span><p>${item.project_type || "Project inquiry"}${item.budget ? ` · Budget: ${item.budget}` : ""}</p><p>${item.message}</p><small>${new Date(item.created_at).toLocaleString()}</small></div><a class="admin-ghost" href="mailto:${item.email}?subject=Re: Your project inquiry">Reply ↗</a></article>`).join("") || "<p>No inquiries yet.</p>";
   }
   document.getElementById("projectForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("projectStatus", "Uploading…");
