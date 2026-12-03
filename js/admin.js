@@ -4,9 +4,9 @@
   const app = document.getElementById("adminApp");
   const setStatus = (id, text) => { const element = document.getElementById(id); if (element) element.textContent = text; };
   if (!client) return;
-  async function requireAdmin() {
-    const { data } = await client.auth.getSession();
-    const user = data.session?.user;
+  async function requireAdmin(userOverride) {
+    const { data } = userOverride ? { data: { user: userOverride } } : await client.auth.getUser();
+    const user = data.user;
     const isAdmin = user?.app_metadata?.role === "admin";
     loginView.hidden = Boolean(isAdmin); app.hidden = !isAdmin;
     if (isAdmin) {
@@ -19,13 +19,21 @@
   document.getElementById("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault(); setStatus("loginStatus", "Signing in…");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const { error } = await client.auth.signInWithPassword(values);
+    const { data, error } = await client.auth.signInWithPassword(values);
     if (error) {
       const message = error.message?.toLowerCase().includes("email not confirmed")
         ? "Confirm your email first, then try again."
         : error.message || "Unable to sign in.";
       setStatus("loginStatus", message);
-    } else { setStatus("loginStatus", "Signed in. Loading dashboard…"); await requireAdmin(); }
+    } else {
+      setStatus("loginStatus", "Signed in. Loading dashboard…");
+      let user = data.user;
+      if (user?.app_metadata?.role !== "admin") {
+        const refreshed = await client.auth.refreshSession();
+        user = refreshed.data.session?.user || user;
+      }
+      await requireAdmin(user);
+    }
   });
   document.getElementById("resetPasswordButton").addEventListener("click", async () => {
     const email = document.querySelector('#loginForm input[name="email"]').value.trim();
@@ -60,6 +68,5 @@
   form.querySelectorAll("input, textarea, select").forEach((field) => field.addEventListener("input", renderPreview));
   document.getElementById("previewProjectButton").addEventListener("click", () => { renderPreview(); setStatus("projectStatus", "Preview updated. Save the project to open its public presentation."); });
   renderPreview();
-  client.auth.onAuthStateChange(() => requireAdmin());
   requireAdmin();
 })();
