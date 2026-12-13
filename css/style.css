@@ -562,10 +562,13 @@ html[dir="rtl"] .nav-link:hover {
 /* Portrait positioned in front of the center gap of DESIGNER */
 .hero-portrait-wrap {
   position: absolute;
-  bottom: -14px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: clamp(280px, 34vw, 440px);
+  /* Width now follows the portrait's native aspect ratio so the
+     shoulders are never cropped by the container. */
+  width: clamp(350px, 36vw, 470px);
+  max-width: 94vw;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -626,18 +629,22 @@ html[dir="rtl"] .nav-link:hover {
 
 .hero-portrait {
   width: 100%;
-  height: clamp(470px, 51vw, 640px);
-  object-fit: cover;
-  object-position: 50% 24%;
+  /* Height is intrinsic so the entire cut-out (head + both shoulders)
+     stays visible — no object-fit cropping. */
+  height: auto;
+  object-fit: contain;
+  object-position: 50% 100%;
   display: block;
   border-radius: 0 0 2px 2px;
-  /* The PNG has a transparent background, so the layout remains visible around the subject. */
-  filter: contrast(1.06) drop-shadow(0 20px 35px rgba(11, 13, 20, 0.14));
+  /* The PNG has a transparent background, so the layout remains visible around the subject.
+     NOTE: a CSS drop-shadow on the <img> gets clipped at the image box and shows a
+     faint rectangle over the empty cut-out margins, so depth comes from the halo instead. */
+  filter: contrast(1.06);
   transition: filter 0.55s var(--ease-expo), transform 0.65s var(--ease-expo);
 }
 
 .hero-portrait-wrap:hover .hero-portrait {
-  filter: contrast(1.08) drop-shadow(0 24px 45px rgba(26, 59, 255, 0.24));
+  filter: contrast(1.08) brightness(1.03);
 }
 
 .hero-portrait.is-placeholder {
