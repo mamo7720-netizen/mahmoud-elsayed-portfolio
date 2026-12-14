@@ -62,8 +62,9 @@
     return !prefersReducedMotion && !!window.gsap && !!window.ScrollTrigger;
   }
 
+  // The site ships in English only; t() keeps copy in one place.
   function t(key, fallback) {
-    return window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N.t(key) : fallback;
+    return fallback;
   }
 
   const preloader = document.getElementById("preloader");
@@ -229,7 +230,7 @@
             <a class="work-link" href="${isLive && project.presentationUrl ? escapeText(project.presentationUrl) : "#work"}"${isLive ? ' data-cursor="VIEW"' : ' data-slot="true" data-cursor="SOON"'}>
               <span class="work-visual">
                 ${visualHtml}
-                ${project.featured ? `<span class="work-featured-badge">★ ${window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "مميز" : "Featured"}</span>` : ""}
+                ${project.featured ? `<span class="work-featured-badge">★ Featured</span>` : ""}
                 <span class="work-hover" aria-hidden="true"><span>${escapeText(t("work.viewCase", "View case study"))}</span><span class="work-hover-arrow">↗</span></span>
               </span>
               <span class="work-meta">
@@ -259,7 +260,7 @@
 
     const inject = () => {
       if (!projects.length) {
-        workGrid.innerHTML = `<p class="work-empty">${escapeText(t("work.empty", "New case studies are being prepared."))} <a href="#contact">${window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "ابدأ مشروعًا ←" : "Start a project →"}</a></p>`;
+        workGrid.innerHTML = `<p class="work-empty">${escapeText(t("work.empty", "New case studies are being prepared."))} <a href="#contact">Start a project →</a></p>`;
         return;
       }
       workGrid.innerHTML = buildCardsMarkup(projects);
@@ -379,7 +380,7 @@
     copyEmailBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText("mamo288206@gmail.com");
-        showToast(window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "تم نسخ البريد الإلكتروني!" : "Email copied to clipboard!");
+        showToast("Email copied to clipboard!");
       } catch {
         showToast("mamo288206@gmail.com");
       }
@@ -394,6 +395,8 @@
     if (!heroStage || !parallaxItems.length) return;
 
     window.addEventListener("mousemove", (e) => {
+      // Freeze background motion while the incoming-call card is open.
+      if (document.body.classList.contains("ic-modal-open")) return;
       if (window.scrollY > window.innerHeight) return;
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
@@ -402,11 +405,9 @@
         const depth = parseFloat(el.getAttribute("data-parallax")) || 0;
         const moveX = nx * depth * 360;
         const moveY = ny * depth * 220;
-        if (el.classList.contains("hero-portrait-wrap") && document.documentElement.dir !== "rtl") {
+        if (el.classList.contains("hero-portrait-wrap")) {
+          // The portrait is centred with translateX(-50%), so keep that offset.
           el.style.transform = `translate3d(calc(-50% + ${moveX.toFixed(1)}px), 0, 0)`;
-        } else if (el.classList.contains("hero-portrait-wrap")) {
-          // RTL hero: portrait is in flow (no -50% centering offset to preserve).
-          el.style.transform = `translate3d(${moveX.toFixed(1)}px, 0, 0)`;
         } else {
           el.style.transform = `translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, 0)`;
         }
@@ -533,11 +534,6 @@
     else observeElements(document.querySelectorAll(".reveal-up:not(.work-card)"));
     window.addEventListener("portfolio-projects-loaded", () => {
       renderWorkCards(false);
-    });
-    window.addEventListener("portfolio-lang-changed", () => {
-      document.querySelectorAll(".work-card").forEach((card) => { card.dataset.gsaped = ""; });
-      renderWorkCards(false);
-      if (hasGsapReveals()) initScrollReveals();
     });
     initHeroParallax();
     initScrollParallax();

@@ -17,13 +17,7 @@
   --cms-ok: #12855b;
   --cms-serif: "Instrument Serif", Georgia, serif;
   --cms-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --cms-font-ar-sans: "IBM Plex Sans Arabic", sans-serif;
-  --cms-font-ar-serif: "Markazi Text", "Alexandria", serif;
   --cms-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
-  /* RTL/LTR support */
-  body[dir="rtl"] { --cms-sans: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif; --cms-serif: "Markazi Text", Georgia, serif; }
-  body[dir="ltr"] { --cms-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; --cms-serif: "Instrument Serif", Georgia, serif; }
   --cms-shadow: 0 1px 2px rgba(11, 13, 20, 0.04), 0 12px 40px -24px rgba(11, 13, 20, 0.28);
 }
 
@@ -219,7 +213,6 @@
 .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--cms-line); }
 .login-alt .btn { justify-content: center; }
 .login-hint { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--cms-muted); }
-html[dir="rtl"] *, html[dir="rtl"] *::before, html[dir="rtl"] *::after { letter-spacing: normal !important; }
 .pill-scheduled { background: rgba(160, 106, 18, 0.12); color: #8a5a10; }
 .inline-check { display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600; }
 .inline-check input { width: 17px; height: 17px; accent-color: var(--cms-accent); }

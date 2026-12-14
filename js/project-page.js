@@ -19,8 +19,8 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[ch]));
 
-  const t = (key, fallback) =>
-    (window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N.t(key) : fallback) || fallback;
+  // The site ships in English only; t() keeps copy in one place.
+  const t = (key, fallback) => fallback;
 
   const sizes = "(max-width: 1180px) 100vw, 1180px";
   const pairSizes = "(max-width: 760px) 100vw, (max-width: 1180px) 50vw, 590px";
@@ -38,8 +38,7 @@
   }
 
   function setMeta(project) {
-    const isAr = window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar";
-    const suffix = isAr ? " — محمود السيد" : " — Mahmoud Elsayed";
+    const suffix = " ? Mahmoud Elsayed";
     const description = (project.desc || "").replace(/\s+/g, " ").slice(0, 180);
     document.title = project.title + suffix;
     const meta = document.querySelector('meta[name="description"]');

@@ -12,8 +12,8 @@
   if (!page) return;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const isRtl = () => document.documentElement.dir === "rtl";
-  const t = (key, fallback) => (window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N.t(key) : fallback) || fallback;
+  // The site ships in English only; t() keeps copy in one place.
+  const t = (key, fallback) => fallback;
 
   const root = document.createElement("div");
   root.className = "lightbox";
@@ -202,8 +202,8 @@
   document.addEventListener("keydown", (event) => {
     if (root.hidden) return;
     if (event.key === "Escape") { close(); }
-    else if (event.key === "ArrowRight") { step(isRtl() ? -1 : 1); }
-    else if (event.key === "ArrowLeft") { step(isRtl() ? 1 : -1); }
+    else if (event.key === "ArrowRight") { step(1); }
+    else if (event.key === "ArrowLeft") { step(-1); }
     else if (event.key === "+" || event.key === "=") { zoom(1.3); }
     else if (event.key === "-" || event.key === "_") { zoom(1 / 1.3); }
     else if (event.key === "0") { resetView(); }
@@ -215,14 +215,6 @@
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
-  });
-
-  // Keep localized labels fresh.
-  document.addEventListener("portfolio-lang-changed", () => {
-    root.setAttribute("aria-label", isRtl() ? "عارض الصور" : "Image viewer");
-    closeBtn.setAttribute("aria-label", isRtl() ? "إغلاق" : "Close");
-    prevBtn.setAttribute("aria-label", t("case.prev", "Previous image"));
-    nextBtn.setAttribute("aria-label", t("case.next", "Next image"));
   });
 
   window.PORTFOLIO_LIGHTBOX = { open: open, close: close, collect: collect };

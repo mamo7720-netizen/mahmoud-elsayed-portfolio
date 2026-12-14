@@ -113,7 +113,7 @@
       if (hadOAuthError) {
         const error = $("#loginError");
         if (error) {
-          error.textContent = "الحساب غير مسموح له بالدخول";
+          error.textContent = "This account is not allowed to sign in.";
           error.hidden = false;
         }
       }
@@ -233,7 +233,7 @@
       showLogin();
       const error = $("#loginError");
       if (error) {
-        error.textContent = "الحساب غير مسموح له بالدخول";
+        error.textContent = "This account is not allowed to sign in.";
         error.hidden = false;
       }
       return;
@@ -1061,8 +1061,16 @@
     const p = ed.project;
     if (p.id) return true;
 
-    const title = (p.title || "").trim() || "Untitled project";
-    const base = slugify(title) || "untitled-project";
+    // Never write a placeholder into the database: a saved "Untitled project"
+    // becomes the public title of a live case study.
+    const title = (p.title || "").trim();
+    if (!title) {
+      toast("Give the project a title first", "error");
+      const titleInput = $("#edTitle");
+      if (titleInput) titleInput.focus();
+      return false;
+    }
+    const base = slugify(title) || "project";
     let payload = {
       title: title,
       slug: base,
