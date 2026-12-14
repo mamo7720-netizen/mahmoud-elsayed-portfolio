@@ -1775,9 +1775,9 @@
             "</form>" +
           "</section>" +
           '<section class="card">' +
-            "<h2>Passkeys</h2><p>Register a passkey on this device (Windows Hello, Touch ID, or a password manager) for passwordless sign-in. Requires Passkeys enabled in Supabase Authentication settings.</p>" +
+            "<h2>Passkeys</h2><p>Register a passkey on the device that will hold it: this computer (Windows Hello), or your iPhone in Safari (stored in iCloud Keychain, confirmed with Face ID). On a computer without a local passkey, choose “Use a passkey from another device” / scan the browser QR code with your iPhone to sign in cross-device.</p>" +
             '<div id="passkeyList"><p>Loading passkeys…</p></div>' +
-            '<button class="btn btn-sm" id="btnRegisterPasskey" type="button">Register a passkey on this device</button>' +
+            '<button class="btn btn-sm" id="btnRegisterPasskey" type="button">Register a passkey</button>' +
           "</section>" +
           '<section class="card" style="grid-column:1/-1">' +
             "<h2>External integrations</h2><p>Only the approved providers below can load, and only with a validated ID. No arbitrary scripts are accepted. IDs are public measurement IDs — never paste secret API keys here.</p>" +

@@ -218,6 +218,7 @@
 }
 .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--cms-line); }
 .login-alt .btn { justify-content: center; }
+.login-hint { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--cms-muted); }
 html[dir="rtl"] *, html[dir="rtl"] *::before, html[dir="rtl"] *::after { letter-spacing: normal !important; }
 .pill-scheduled { background: rgba(160, 106, 18, 0.12); color: #8a5a10; }
 .inline-check { display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600; }
