@@ -26,7 +26,7 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-ar-sans: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
-  --font-ar-serif: "Amiri", "Alexandria", serif;
+  --font-ar-serif: "Markazi Text", "Alexandria", serif;
 
   --ease-reduced: linear 0s;
 
@@ -35,8 +35,9 @@
   --container-max: 1280px;
 
   /* Arabic & LTR support — Alexandria (OFL) pairs with Plus Jakarta Sans;
-     Amiri (OFL) is the Arabic editorial serif. */
-  body[dir="rtl"] { --font-sans: "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif; --font-serif: "Amiri", Georgia, serif; }
+     Markazi Text (OFL) is the Arabic editorial serif, used upright only:
+     Arabic has no italic, and synthesized oblique shears joined letters. */
+  body[dir="rtl"] { --font-sans: "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif; --font-serif: "Markazi Text", Georgia, serif; }
   body[dir="ltr"] { --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; --font-serif: "Instrument Serif", Georgia, serif; }
 }
 
@@ -51,6 +52,38 @@ html[dir="rtl"] .eyebrow,
 html[dir="rtl"] .nav-kicker,
 html[dir="rtl"] .case-kicker {
   text-transform: none;
+}
+
+/* Arabic type rules: no synthesized oblique (it breaks letter joining),
+   no uppercase/letter-spacing transforms, taller line-heights so
+   ascenders and descenders are never clipped by reveal masks. */
+html[dir="rtl"] * {
+  text-transform: none !important;
+}
+
+html[dir="rtl"] :where(.hero-serif, .title-serif, .eh-serif, .work-index, .step-num, .case-footer-title em) {
+  font-style: normal !important;
+}
+
+html[dir="rtl"] body {
+  line-height: 1.85;
+}
+
+html[dir="rtl"] :where(.hero-serif, .hero-display-word, .title-sans, .title-serif, .editorial-heading, .contact-big-title) {
+  line-height: 1.18;
+}
+
+html[dir="rtl"] :where(.about-statement, .section-lead, .work-desc, .pricing-sub, .nav-tagline) {
+  line-height: 1.9;
+}
+
+html[dir="rtl"] .title-serif {
+  margin-top: 0.04em;
+}
+
+html[dir="rtl"] .reveal-mask {
+  padding-block: 0.14em;
+  margin-block: -0.14em;
 }
 
 /* ==================== RESET & BASE ==================== */
@@ -666,13 +699,18 @@ html[dir="rtl"] .nav-link:hover {
 
 .hero-portrait-enter {
   width: 100%;
-  transform: translateY(26px) scale(0.96);
-  opacity: 0;
-  clip-path: inset(100% 0 0 0 round 0 0 2px 2px);
   transition: transform 0.95s var(--ease-expo), opacity 0.85s var(--ease-expo), clip-path 1.15s var(--ease-expo);
 }
 
-.hero-portrait-enter.is-visible {
+/* Hidden only when JS is available to reveal it — never hide content without JS. */
+html.js-motion .hero-portrait-enter {
+  transform: translateY(26px) scale(0.96);
+  opacity: 0;
+  clip-path: inset(100% 0 0 0 round 0 0 2px 2px);
+}
+
+.hero-portrait-enter.is-visible,
+html.js-motion .hero-portrait-enter.is-visible {
   transform: translateY(0) scale(1);
   opacity: 1;
   clip-path: inset(0 0 0 0 round 0 0 2px 2px);
@@ -715,6 +753,61 @@ html[dir="rtl"] .nav-link:hover {
 
 .hero-portrait.is-placeholder {
   filter: none;
+}
+
+/* Arabic hero: stacked editorial composition. The serif line sits on top,
+   the portrait below it in flow, and the big word underneath fully readable —
+   instead of the single Arabic word hiding behind the portrait. */
+html[dir="rtl"] .hero-stage {
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+html[dir="rtl"] .hero-serif-row {
+  order: 1;
+}
+
+html[dir="rtl"] .hero-portrait-wrap {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  order: 2;
+  width: clamp(250px, 27vw, 350px);
+  margin-top: clamp(1.4rem, 3vh, 2.4rem);
+  z-index: 2;
+}
+
+html[dir="rtl"] .hero-display-word {
+  order: 3;
+  justify-content: center;
+  margin-top: clamp(0.8rem, 2vh, 1.6rem);
+  font-size: clamp(3.6rem, 12vw, 9.5rem);
+  z-index: 1;
+}
+
+html[dir="rtl"] .word-right {
+  display: none;
+}
+
+html[dir="rtl"] .hero-bottom-meta {
+  position: relative;
+  bottom: auto;
+  margin-top: clamp(1.6rem, 3vh, 2.4rem);
+  padding-bottom: 2rem;
+}
+
+@media (max-width: 720px) {
+  html[dir="rtl"] .hero-portrait-wrap {
+    width: min(56vw, 270px);
+  }
+
+  html[dir="rtl"] .hero-display-word {
+    font-size: clamp(3.2rem, 15vw, 5rem);
+  }
+
+  html[dir="rtl"] .hero-serif {
+    font-size: clamp(2.2rem, 11vw, 3.4rem);
+  }
 }
 
 .hero-cta-pill {
@@ -2012,38 +2105,55 @@ html[dir="rtl"] .hero-cta-pill:hover .arrow-icon {
 
 .reveal-line {
   display: inline-block;
-  transform: translateY(108%);
-  opacity: 0;
   transition: transform 0.85s var(--ease-expo), opacity 0.65s var(--ease-expo);
 }
 
-.reveal-up.is-visible .reveal-line,
-.reveal-line.is-visible {
+/* Initial hidden states exist ONLY when JS can reveal the content.
+   Without JavaScript (or if a script fails) everything stays visible. */
+html.js-motion .reveal-line {
+  transform: translateY(108%);
+  opacity: 0;
+}
+
+html.js-motion .reveal-up.is-visible .reveal-line,
+html.js-motion .reveal-line.is-visible {
   transform: translateY(0);
   opacity: 1;
 }
 
 .reveal-hero {
-  opacity: 0;
-  transform: translate3d(0, 32px, 0) scale(0.985);
   transition: opacity 0.8s var(--ease-expo), transform 0.95s var(--ease-expo);
 }
 
-.reveal-hero.is-visible {
+html.js-motion .reveal-hero {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(0.985);
+}
+
+.reveal-hero.is-visible,
+html.js-motion .reveal-hero.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
 .reveal-up {
-  opacity: 0;
-  transform: translate3d(0, 38px, 0) scale(0.985);
   transition: opacity 0.8s var(--ease-expo), transform 0.95s var(--ease-expo);
   will-change: transform, opacity;
 }
 
-.reveal-up.is-visible {
+html.js-motion .reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0) scale(0.985);
+}
+
+html.js-motion .reveal-up.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* GSAP drives transform/opacity inline — CSS transitions must not fight it. */
+.reveal-up.gsap-driven {
+  transition: none !important;
 }
 
 [data-stagger="0"] { transition-delay: 0ms; }

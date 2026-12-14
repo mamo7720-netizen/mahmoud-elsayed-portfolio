@@ -471,12 +471,17 @@
 /* ---------------------------- reveal motion --------------------------- */
 
 .case-reveal {
-  opacity: 0;
-  transform: translate3d(0, 26px, 0);
   transition: opacity 0.8s var(--ease-expo), transform 0.9s var(--ease-expo);
 }
 
-.case-reveal.is-visible {
+/* Hidden only when JS is available to reveal it. */
+html.js-motion .case-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+.case-reveal.is-visible,
+html.js-motion .case-reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -648,6 +653,24 @@ html[dir="rtl"] .lb-tools { transform: translateX(50%); }
 
 @media (prefers-reduced-motion: reduce) {
   .lb-img, .lb-btn { transition: none; }
+}
+
+/* Arabic case-study type: upright editorial serif, taller leading. */
+html[dir="rtl"] .case-title {
+  line-height: 1.22;
+}
+
+html[dir="rtl"] :where(.case-lede, .case-text) {
+  line-height: 1.9;
+}
+
+html[dir="rtl"] .case-text--quote {
+  font-style: normal;
+  line-height: 1.75;
+}
+
+html[dir="rtl"] .case-footer-title em {
+  font-style: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

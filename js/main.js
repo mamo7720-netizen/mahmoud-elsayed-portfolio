@@ -25,18 +25,27 @@
     document.querySelectorAll('.reveal-up:not([data-gsaped])').forEach((el) => {
       el.dataset.gsaped = "1";
       animated += 1;
-      window.gsap.fromTo(el, { y: 36, opacity: 0 }, {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          once: true
-        },
-        onComplete: () => el.classList.add("is-visible")
-      });
+      // GSAP animates transform/opacity inline; disable CSS transitions on
+      // these elements so the two engines do not fight each other.
+      el.classList.add("gsap-driven");
+      try {
+        window.gsap.fromTo(el, { y: 36, opacity: 0 }, {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true
+          },
+          onComplete: () => el.classList.add("is-visible")
+        });
+      } catch (e) {
+        // Never leave content hidden: fall back to the CSS observer reveal.
+        el.classList.remove("gsap-driven");
+        observeElements([el]);
+      }
     });
     scrollTriggerInited = true;
     return animated > 0 || scrollTriggerInited;
@@ -386,8 +395,11 @@
         const depth = parseFloat(el.getAttribute("data-parallax")) || 0;
         const moveX = nx * depth * 360;
         const moveY = ny * depth * 220;
-        if (el.classList.contains("hero-portrait-wrap")) {
+        if (el.classList.contains("hero-portrait-wrap") && document.documentElement.dir !== "rtl") {
           el.style.transform = `translate3d(calc(-50% + ${moveX.toFixed(1)}px), 0, 0)`;
+        } else if (el.classList.contains("hero-portrait-wrap")) {
+          // RTL hero: portrait is in flow (no -50% centering offset to preserve).
+          el.style.transform = `translate3d(${moveX.toFixed(1)}px, 0, 0)`;
         } else {
           el.style.transform = `translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, 0)`;
         }
