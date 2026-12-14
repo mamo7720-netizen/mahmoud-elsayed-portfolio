@@ -92,9 +92,32 @@
     return;
   }
 
+  // OAuth errors (e.g. a blocked first sign-in) come back in the URL.
+  const hadOAuthError = (function () {
+    try {
+      const query = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.replace(/^#\/?/, "").split("#").pop() || "");
+      const hasError = query.has("error") || query.has("error_description") || hash.has("error") || hash.has("error_description");
+      if (!hasError) return false;
+      query.delete("error"); query.delete("error_description"); query.delete("code");
+      const cleanSearch = query.toString() ? "?" + query.toString() : "";
+      window.history.replaceState(null, "", window.location.pathname + cleanSearch + window.location.hash.split("?")[0].split("&")[0].replace(/error[^&]*/g, ""));
+      return true;
+    } catch (e) { return false; }
+  })();
+
   client.auth.getSession().then(({ data }) => {
     if (data && data.session) enterApp(data.session.user);
-    else showLogin();
+    else {
+      showLogin();
+      if (hadOAuthError) {
+        const error = $("#loginError");
+        if (error) {
+          error.textContent = "الحساب غير مسموح له بالدخول";
+          error.hidden = false;
+        }
+      }
+    }
   });
 
   client.auth.onAuthStateChange((event) => {
@@ -210,7 +233,7 @@
       showLogin();
       const error = $("#loginError");
       if (error) {
-        error.textContent = "This account is not authorized to manage the portfolio.";
+        error.textContent = "الحساب غير مسموح له بالدخول";
         error.hidden = false;
       }
       return;
