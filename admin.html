@@ -1,17 +1,86 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Mahmoud Portfolio — Admin</title><link rel="stylesheet" href="css/style.css?v=admin-1"/><link rel="stylesheet" href="css/admin.css?v=admin-1"/></head>
-<body class="admin-page">
-  <main class="admin-shell">
-    <section id="adminLogin" class="admin-card admin-login-card">
-      <span class="eyebrow">PRIVATE STUDIO</span><h1>Welcome back.</h1><p>Sign in to manage your portfolio and project inquiries.</p>
-      <form id="loginForm"><label>Email<input name="email" type="email" required autocomplete="email"/></label><label>Password<input name="password" type="password" required autocomplete="current-password"/></label><button type="submit" class="admin-primary">SIGN IN ↗</button><button id="resetPasswordButton" type="button" class="admin-ghost">SEND PASSWORD RESET</button><p id="loginStatus" class="admin-status" role="status"></p></form>
-    </section>
-    <section id="adminApp" hidden>
-      <header class="admin-header"><div><span class="eyebrow">MAHMOUD ELSAYED STUDIO</span><h1>Portfolio dashboard</h1></div><button id="logoutButton" class="admin-ghost">LOG OUT</button></header>
-      <section class="admin-overview" aria-label="Overview"><div class="admin-stat"><span>Clients</span><strong id="statClients">—</strong></div><div class="admin-stat"><span>New inquiries</span><strong id="statLeads">—</strong></div><div class="admin-stat"><span>Active projects</span><strong id="statActive">—</strong></div><div class="admin-stat"><span>Published work</span><strong id="statPublished">—</strong></div></section>
-      <nav class="admin-tabs" aria-label="Dashboard sections"><button class="admin-tab is-active" type="button" data-tab="projects">Projects</button><button class="admin-tab" type="button" data-tab="clients">Clients</button><button class="admin-tab" type="button" data-tab="inbox">Inbox</button><button class="admin-tab" type="button" data-tab="settings">Studio settings</button></nav>
-      <div class="admin-grid"><section id="projectsPanel" class="admin-card admin-panel"><div class="admin-section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Projects</h2><p>Build the story, customize its presentation, preview it, then publish.</p></div></div><form id="projectForm" class="admin-form"><input type="hidden" name="id"/><label>Title<input name="title" required/></label><label>Slug<input name="slug" required/></label><label>Category<input name="category" value="Social Media" required/></label><div class="admin-form-row"><label>Client ID<input name="client_id" placeholder="Optional client UUID"/></label><label>Status<select name="status"><option value="planned">Planned</option><option value="active">Active</option><option value="review">In review</option><option value="completed">Completed</option></select></label></div><div class="admin-form-row"><label>Deadline<input name="deadline" type="date"/></label><label>Client / brand<input name="client"/></label></div><label>Project intro<textarea name="description" rows="4" placeholder="A short, client-facing description…"></textarea></label><label>Behance URL<input name="behance_url" type="url"/></label><div class="admin-form-row"><label>Gallery layout<select name="layout"><option value="feature">Feature image + grid</option><option value="balanced">Balanced editorial grid</option><option value="stacked">Full-width presentation</option></select></label><label>Closing line<input name="closing" value="Thanks for exploring."/></label></div><label>Cover image<input name="cover" type="file" accept="image/*" required/></label><label>Gallery images<input name="gallery" type="file" accept="image/*" multiple/></label><div id="projectPreview" class="admin-preview" aria-live="polite"><span class="eyebrow">LIVE PREVIEW</span><strong>Your project preview will appear here.</strong></div><label class="admin-check"><input name="published" type="checkbox"/> Publish project</label><label class="admin-check"><input name="featured" type="checkbox"/> Feature on portfolio</label><div class="admin-actions"><button id="previewProjectButton" type="button" class="admin-ghost">PREVIEW PROJECT</button><button type="submit" class="admin-primary">SAVE PROJECT</button></div><p id="projectStatus" class="admin-status" role="status"></p></form><div id="projectsList" class="admin-list"></div></section><section id="clientsPanel" class="admin-card admin-panel" hidden><div class="admin-section-heading"><div><span class="eyebrow">RELATIONSHIPS</span><h2>Clients</h2><p>Keep contacts, services, notes, and status in one place.</p></div></div><form id="clientForm" class="admin-form"><label>Name<input name="name" required/></label><div class="admin-form-row"><label>Email<input name="email" type="email"/></label><label>Company<input name="company"/></label></div><div class="admin-form-row"><label>Industry<input name="industry"/></label><label>Status<select name="status"><option value="lead">Lead</option><option value="active">Active</option><option value="completed">Completed</option><option value="archived">Archived</option></select></label></div><label>Requested services<input name="requested_services" placeholder="Branding, social media…"/></label><label>Notes<textarea name="notes" rows="3"></textarea></label><button class="admin-primary" type="submit">ADD CLIENT</button><p id="clientStatus" class="admin-status" role="status"></p></form><div id="clientsList" class="admin-list"></div></section><section id="inboxPanel" class="admin-card admin-panel" hidden><div class="admin-section-heading"><div><span class="eyebrow">INBOX</span><h2>Project inquiries</h2><p>New client messages appear here.</p></div></div><div id="messagesList" class="admin-list"></div></section><section id="settingsPanel" class="admin-card admin-panel" hidden><div class="admin-section-heading"><div><span class="eyebrow">STUDIO</span><h2>Studio settings</h2><p>Global identity controls will live here next: typography, accent, contact links and default presentation.</p></div></div><div class="admin-settings-note"><strong>Current identity</strong><span>Editorial portfolio · light canvas · blue accent · Space Grotesk-inspired headings</span></div></section></div>
-    </section>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script><script src="js/supabase-client.js?v=1"></script><script src="js/admin.js?v=timeout-1"></script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Studio — Project Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css?v=cms-2" />
+</head>
+<body class="cms">
+
+  <section id="loginScreen" class="login" hidden>
+    <div class="login-brand">
+      <a class="login-logo" href="index.html">MAHMOUD<span>.</span></a>
+      <p class="login-kicker">Studio workspace</p>
+      <h1 class="login-title">Build the work<br />you want to be<br /><em>known for.</em></h1>
+      <p class="login-note">Private area for publishing projects to the portfolio.</p>
+    </div>
+    <div class="login-panel">
+      <form id="loginForm" class="login-form" autocomplete="on">
+        <p class="eyebrow">Sign in</p>
+        <h2>Welcome back</h2>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="username" required placeholder="you@studio.com" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" required placeholder="Your password" />
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        <p id="loginError" class="form-error" role="alert" hidden></p>
+        <a class="login-back" href="index.html">← Back to portfolio</a>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <aside class="rail" aria-label="Workspace">
+      <div>
+        <a class="brand" href="index.html">MAHMOUD<span>.</span></a>
+        <nav class="rail-nav">
+          <a class="rail-link" href="#/overview" data-route="overview">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5 10 4l7 6.5M5 9.5V16h4v-4h2v4h4V9.5" /></svg>
+            <span>Overview</span>
+          </a>
+          <a class="rail-link" href="#/projects" data-route="projects">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9" /></svg>
+            <span>Projects</span>
+          </a>
+          <a class="rail-link" href="#/new" data-route="new">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+            <span>New project</span>
+          </a>
+          <a class="rail-link" href="#/settings" data-route="settings">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 3.2v1.6M10 15.2v1.6M16.8 10h-1.6M4.8 10H3.2M14.8 5.2l-1.1 1.1M6.3 13.7l-1.1 1.1M14.8 14.8l-1.1-1.1M6.3 6.3 5.2 5.2" /></svg>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+      <div class="rail-foot">
+        <a class="rail-link rail-site" href="index.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M9 5H5.5A1.5 1.5 0 0 0 4 6.5v8A1.5 1.5 0 0 0 5.5 16h8a1.5 1.5 0 0 0 1.5-1.5V11" /></svg>
+          <span>View site</span>
+        </a>
+        <div class="rail-user">
+          <span id="railUser" class="rail-email"></span>
+          <button id="signOut" class="link-btn" type="button">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-client.js?v=2"></script>
+  <script src="js/admin.js?v=cms-2"></script>
+</body>
+</html>
