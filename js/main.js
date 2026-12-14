@@ -44,6 +44,10 @@
           },
           onComplete: () => el.classList.add("is-visible")
         });
+        // Start inner line-mask reveals in parallel instead of waiting for
+        // the parent tween to finish. GSAP's inline values still govern the
+        // element itself, so this cannot fight the tween.
+        el.classList.add("is-visible");
       } catch (e) {
         // Never leave content hidden: fall back to the CSS observer reveal.
         el.classList.remove("gsap-driven");

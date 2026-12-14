@@ -772,7 +772,7 @@ html[dir="rtl"] .hero-portrait-wrap {
   bottom: auto;
   transform: none;
   order: 2;
-  width: clamp(250px, 27vw, 350px);
+  width: clamp(230px, 24vw, 315px);
   margin-top: clamp(1.4rem, 3vh, 2.4rem);
   z-index: 2;
 }
