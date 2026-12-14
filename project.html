@@ -1,52 +1,55 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07152d" />
-    <title>Project Presentation</title>
-    <link rel="stylesheet" href="css/style.css?v=project-presentation-2" />
-    <link rel="stylesheet" href="css/project-presentation.css?v=project-presentation-2" />
-  </head>
-  <body class="project-presentation-page">
-    <main id="projectPresentation" class="presentation-shell" aria-label="Project presentation">
-      <header class="presentation-header">
-        <a class="presentation-back" href="index.html#work" aria-label="Back to selected work">← Back to work</a>
-        <div class="presentation-heading">
-          <span id="presentationCategory" class="presentation-eyebrow">PROJECT</span>
-          <h1 id="presentationTitle">Loading project…</h1>
-        </div>
-        <div class="presentation-actions">
-          <a id="presentationBehance" class="presentation-link" href="#" target="_blank" rel="noopener noreferrer">Behance ↗</a>
-          <button id="fullscreenButton" class="presentation-button" type="button" aria-label="Enter fullscreen">⛶ <span>Fullscreen</span></button>
-        </div>
-      </header>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Case Study — Mahmoud Elsayed</title>
+  <meta name="description" content="Selected graphic design case study by Mahmoud Elsayed." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" id="ogTitle" content="Case Study — Mahmoud Elsayed" />
+  <meta property="og:description" id="ogDescription" content="Selected graphic design case study by Mahmoud Elsayed." />
+  <meta property="og:image" id="ogImage" content="" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=work-5" />
+  <link rel="stylesheet" href="css/project.css?v=work-1" />
+</head>
+<body class="case-page">
 
-      <section class="presentation-intro" aria-label="Project introduction"><p class="presentation-kicker">Selected project</p><p id="presentationDescription" class="presentation-description"></p></section>
-      <section id="presentationGrid" class="presentation-grid" aria-label="Project gallery">
-        <div id="presentationImages" class="presentation-images"></div>
-      </section>
+  <header class="case-header">
+    <a class="case-brand" href="index.html">MAHMOUD<span>.</span></a>
+    <a class="case-back" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
+    <a class="case-contact" href="index.html#contact">Start a project <span aria-hidden="true">↗</span></a>
+  </header>
 
-      <div id="projectLightbox" class="project-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Expanded project image">
-        <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close image viewer">×</button>
-        <button id="lightboxPrevious" class="lightbox-arrow lightbox-previous" type="button" aria-label="Previous image">←</button>
-        <div class="lightbox-stage"><img id="lightboxImage" alt="" /></div>
-        <button id="lightboxNext" class="lightbox-arrow lightbox-next" type="button" aria-label="Next image">→</button>
-        <div class="lightbox-toolbar" aria-label="Image controls">
-          <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
-          <span id="zoomLevel">100%</span>
-          <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
-          <button id="zoomReset" type="button">Reset</button>
-          <button id="lightboxFullscreen" type="button">Fullscreen</button>
-        </div>
+  <main id="casePage" class="case-main" aria-live="polite">
+    <div class="case-loading" id="caseLoading">
+      <span class="case-loading-mark">MAHMOUD.</span>
+      <span>Loading case study…</span>
+    </div>
+  </main>
+
+  <div class="case-end" id="caseEnd" hidden>
+    <a class="case-end-link" href="index.html#work"><span aria-hidden="true">←</span> Back to selected work</a>
+  </div>
+
+  <footer class="case-footer">
+    <div class="case-footer-inner">
+      <p class="case-footer-title">Let’s make something<br /><em>worth showing.</em></p>
+      <div class="case-footer-actions">
+        <a href="index.html#contact">Start a project <span aria-hidden="true">↗</span></a>
+        <a href="https://www.behance.net/mahmoudmouhamed3" target="_blank" rel="noopener noreferrer">Behance <span aria-hidden="true">↗</span></a>
       </div>
+    </div>
+    <p class="case-footer-copy">© <span id="caseYearNow"></span> Mahmoud Elsayed · Graphic Designer</p>
+  </footer>
 
-      <footer class="presentation-footer"><p id="presentationClosing" class="presentation-thanks">Thanks for exploring.</p><p class="presentation-hint">Click any image to zoom · Press F for fullscreen · Esc to exit</p></footer>
-    </main>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-    <script src="js/supabase-client.js?v=1"></script>
-    <script src="js/projects-data.js?v=project-presentation-2"></script>
-    <script src="js/public-projects.js?v=2"></script>
-    <script src="js/project-presentation.js?v=project-presentation-2"></script>
-  </body>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase-client.js?v=2"></script>
+  <script src="js/public-projects.js?v=work-3"></script>
+  <script src="js/project-page.js?v=work-4"></script>
+</body>
 </html>

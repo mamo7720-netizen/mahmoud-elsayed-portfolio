@@ -131,16 +131,31 @@
   });
 
   /* ==================== RENDER SELECTED WORK / READY SLOTS ==================== */
+  const escapeText = (value) =>
+    String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[ch]));
+
   function buildCardsMarkup(projects) {
     return projects
       .map((project, idx) => {
-        const visualHtml =
-          project.status === "published" && project.image
-            ? `<img src="${project.image}" alt="${project.title}" loading="lazy" />`
+        const cover = project.cover || project.coverImage || (project.image ? { src: project.image, srcset: "" } : null);
+        const isLive = project.status === "published";
+        const meta = [project.categoryLabel, project.year].filter(Boolean).join(" · ");
+
+        const visualHtml = cover
+          ? `<img src="${escapeText(cover.src)}"${cover.srcset ? ` srcset="${escapeText(cover.srcset)}" sizes="(max-width: 720px) 100vw, (max-width: 1180px) 52vw, 62vw"` : ""} alt="${escapeText(project.title)}"${cover.width ? ` width="${cover.width}"` : ""}${cover.height ? ` height="${cover.height}"` : ""} loading="lazy" decoding="async" />`
+          : isLive
+            ? `
+              <span class="work-plain">
+                <span class="work-plain-index">${escapeText(project.index)}</span>
+                <span class="work-plain-cat">${escapeText(meta || "Project")}</span>
+              </span>
+            `
             : `
               <div class="slot-blueprint">
                 <div class="slot-top-row">
-                  <span class="slot-index">${project.index}</span>
+                  <span class="slot-index">${escapeText(project.index)}</span>
                   <span class="slot-status">READY SLOT</span>
                 </div>
                 <div class="slot-center-mark">
@@ -148,29 +163,31 @@
                   <span class="slot-ratio-label">DROP PROJECT VISUAL HERE</span>
                 </div>
                 <div class="slot-bottom-row">
-                  <span>${project.ratioHint}</span>
-                  <span>${project.tags.join(" · ")}</span>
+                  <span>${escapeText(project.ratioHint || "")}</span>
+                  <span>${escapeText((project.tags || []).join(" / "))}</span>
                 </div>
               </div>
             `;
 
         return `
-          <article class="work-card reveal-up" data-stagger="${idx % 4}" data-project-id="${project.id}" data-cursor="VIEW">
-            <div class="work-thumb">
-              ${visualHtml}
-              <div class="work-overlay" aria-hidden="true">
-                <span class="work-overlay-index">${project.index}</span>
-                <h4 class="work-overlay-title">${project.title}</h4>
-                <span class="work-overlay-cta">VIEW CASE STUDY ↗</span>
-              </div>
-            </div>
-            <div class="work-info">
-              <div>
-                <h3>${project.title}</h3>
-                <p>${project.desc}</p>
-              </div>
-              <span class="work-cat-pill">${project.categoryLabel}</span>
-            </div>
+          <article class="work-card reveal-up" data-stagger="${idx % 4}" data-project-id="${escapeText(project.id)}">
+            <a class="work-link" href="${isLive && project.presentationUrl ? escapeText(project.presentationUrl) : "#work"}"${isLive ? ' data-cursor="VIEW"' : ' data-slot="true" data-cursor="SOON"'}>
+              <span class="work-visual">
+                ${visualHtml}
+                <span class="work-hover" aria-hidden="true"><span>View case study</span><span class="work-hover-arrow">↗</span></span>
+              </span>
+              <span class="work-meta">
+                <span class="work-meta-row">
+                  <span class="work-index">${escapeText(project.index)}</span>
+                  <span class="work-cat">${escapeText(meta || "Project")}</span>
+                </span>
+                <span class="work-title-row">
+                  <h3 class="work-title">${escapeText(project.title)}</h3>
+                  <span class="work-arrow" aria-hidden="true">↗</span>
+                </span>
+                ${project.desc ? `<span class="work-desc">${escapeText(project.desc)}</span>` : ""}
+              </span>
+            </a>
           </article>
         `;
       })
@@ -185,6 +202,10 @@
     });
 
     const inject = () => {
+      if (!projects.length) {
+        workGrid.innerHTML = `<p class="work-empty">New case studies are being prepared. <a href="#contact">Start a project →</a></p>`;
+        return;
+      }
       workGrid.innerHTML = buildCardsMarkup(projects);
       attachCardInteractions();
       const renderedCards = workGrid.querySelectorAll(".work-card");
@@ -212,29 +233,17 @@
     const cards = workGrid.querySelectorAll(".work-card");
 
     cards.forEach((card) => {
-      card.addEventListener("click", () => {
-        const id = card.getAttribute("data-project-id");
-        const project = window.PORTFOLIO_PROJECTS.find((p) => p.id === id);
-          if (!project) return;
-          if (project.status === "published" && project.presentationUrl) {
-            window.location.href = project.presentationUrl;
-            return;
-          }
-          openProjectModal(project);
-      });
-
-      /* Subtle tilt on desktop pointer only (disabled on touch & reduced motion) */
-      if (isFinePointer && !prefersReducedMotion) {
-        card.addEventListener("mousemove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          card.style.transform = `perspective(1000px) rotateX(${(-y * 3.5).toFixed(2)}deg) rotateY(${(x * 3.5).toFixed(2)}deg) translateY(-4px)`;
-        });
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = "";
+      const link = card.querySelector(".work-link");
+      if (link && link.hasAttribute("data-slot")) {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const id = card.getAttribute("data-project-id");
+          const project = window.PORTFOLIO_PROJECTS.find((p) => p.id === id);
+          if (project) openProjectModal(project);
         });
       }
+      card.addEventListener("mouseenter", () => card.classList.add("is-hovered"));
+      card.addEventListener("mouseleave", () => card.classList.remove("is-hovered"));
     });
   }
 
