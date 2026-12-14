@@ -20,6 +20,9 @@
     if (window.gsap && window.ScrollTrigger && !window.gsap.pluginsRegistered) {
       try { window.gsap.registerPlugin(window.ScrollTrigger); window.gsap.pluginsRegistered = true; } catch (e) {}
     }
+    // Without this, GSAP's lag smoothing plays tweens in slow motion after
+    // any frame stall (tab switch, heavy paint, low-refresh display).
+    try { window.gsap.ticker.lagSmoothing(false); } catch (e) {}
 
     let animated = 0;
     document.querySelectorAll('.reveal-up:not([data-gsaped])').forEach((el) => {
