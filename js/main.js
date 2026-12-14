@@ -11,6 +11,45 @@
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  // GSAP ScrollTrigger reveals — replaces IntersectionObserver for premium motion
+  let scrollTriggerInited = false;
+
+  function initScrollReveals() {
+    if (prefersReducedMotion) return false;
+    if (!window.gsap || !window.ScrollTrigger) return false;
+    if (window.gsap && window.ScrollTrigger && !window.gsap.pluginsRegistered) {
+      try { window.gsap.registerPlugin(window.ScrollTrigger); window.gsap.pluginsRegistered = true; } catch (e) {}
+    }
+
+    let animated = 0;
+    document.querySelectorAll('.reveal-up:not([data-gsaped])').forEach((el) => {
+      el.dataset.gsaped = "1";
+      animated += 1;
+      window.gsap.fromTo(el, { y: 36, opacity: 0 }, {
+        y: 0,
+        opacity: 1,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          once: true
+        },
+        onComplete: () => el.classList.add("is-visible")
+      });
+    });
+    scrollTriggerInited = true;
+    return animated > 0 || scrollTriggerInited;
+  }
+
+  function hasGsapReveals() {
+    return !prefersReducedMotion && !!window.gsap && !!window.ScrollTrigger;
+  }
+
+  function t(key, fallback) {
+    return window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N.t(key) : fallback;
+  }
+
   const preloader = document.getElementById("preloader");
   const preloaderBar = document.getElementById("preloaderBar");
   const preloaderPercent = document.getElementById("preloaderPercent");
@@ -144,7 +183,7 @@
         const meta = [project.categoryLabel, project.year].filter(Boolean).join(" · ");
 
         const visualHtml = cover
-          ? `<img src="${escapeText(cover.src)}"${cover.srcset ? ` srcset="${escapeText(cover.srcset)}" sizes="(max-width: 720px) 100vw, (max-width: 1180px) 52vw, 62vw"` : ""} alt="${escapeText(project.title)}"${cover.width ? ` width="${cover.width}"` : ""}${cover.height ? ` height="${cover.height}"` : ""} loading="lazy" decoding="async" />`
+          ? `<img src="${escapeText(cover.src)}"${cover.srcset ? ` srcset="${escapeText(cover.srcset)}" sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw"` : ""} alt="${escapeText(project.title)}"${cover.width ? ` width="${cover.width}"` : ""}${cover.height ? ` height="${cover.height}"` : ""} loading="lazy" decoding="async" />`
           : isLive
             ? `
               <span class="work-plain">
@@ -170,11 +209,12 @@
             `;
 
         return `
-          <article class="work-card reveal-up" data-stagger="${idx % 4}" data-project-id="${escapeText(project.id)}">
+          <article class="work-card reveal-up${project.featured ? " work-card--featured" : ""}" data-stagger="${idx % 4}" data-project-id="${escapeText(project.id)}">
             <a class="work-link" href="${isLive && project.presentationUrl ? escapeText(project.presentationUrl) : "#work"}"${isLive ? ' data-cursor="VIEW"' : ' data-slot="true" data-cursor="SOON"'}>
               <span class="work-visual">
                 ${visualHtml}
-                <span class="work-hover" aria-hidden="true"><span>View case study</span><span class="work-hover-arrow">↗</span></span>
+                ${project.featured ? `<span class="work-featured-badge">★ ${window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "مميز" : "Featured"}</span>` : ""}
+                <span class="work-hover" aria-hidden="true"><span>${escapeText(t("work.viewCase", "View case study"))}</span><span class="work-hover-arrow">↗</span></span>
               </span>
               <span class="work-meta">
                 <span class="work-meta-row">
@@ -203,7 +243,7 @@
 
     const inject = () => {
       if (!projects.length) {
-        workGrid.innerHTML = `<p class="work-empty">New case studies are being prepared. <a href="#contact">Start a project →</a></p>`;
+        workGrid.innerHTML = `<p class="work-empty">${escapeText(t("work.empty", "New case studies are being prepared."))} <a href="#contact">${window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "ابدأ مشروعًا ←" : "Start a project →"}</a></p>`;
         return;
       }
       workGrid.innerHTML = buildCardsMarkup(projects);
@@ -216,6 +256,8 @@
             setTimeout(() => c.classList.add("is-visible"), i * 65);
           });
         });
+      } else if (hasGsapReveals()) {
+        initScrollReveals();
       } else {
         observeElements(renderedCards);
       }
@@ -321,7 +363,7 @@
     copyEmailBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText("mamo288206@gmail.com");
-        showToast("Email copied to clipboard!");
+        showToast(window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar" ? "تم نسخ البريد الإلكتروني!" : "Email copied to clipboard!");
       } catch {
         showToast("mamo288206@gmail.com");
       }
@@ -468,8 +510,16 @@
   /* ==================== BOOT ==================== */
   document.addEventListener("DOMContentLoaded", () => {
     renderWorkCards(false);
-    window.addEventListener("portfolio-projects-loaded", () => renderWorkCards(false));
-    observeElements(document.querySelectorAll(".reveal-up"));
+    if (hasGsapReveals()) initScrollReveals();
+    else observeElements(document.querySelectorAll(".reveal-up:not(.work-card)"));
+    window.addEventListener("portfolio-projects-loaded", () => {
+      renderWorkCards(false);
+    });
+    window.addEventListener("portfolio-lang-changed", () => {
+      document.querySelectorAll(".work-card").forEach((card) => { card.dataset.gsaped = ""; });
+      renderWorkCards(false);
+      if (hasGsapReveals()) initScrollReveals();
+    });
     initHeroParallax();
     initScrollParallax();
     initCustomCursor();

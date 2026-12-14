@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mahmoud Elsayed — Social Media &amp; Visual Identity Designer</title>
-  <meta name="description" content="Portfolio of Mahmoud Elsayed — Graphic Designer specializing in Social Media Design, Visual Identity, and Brand Systems." />
+  <title>Mahmoud Elsayed â€” Social Media &amp; Visual Identity Designer</title>
+  <meta name="description" content="Portfolio of Mahmoud Elsayed â€” Graphic Designer specializing in Social Media Design, Visual Identity, and Brand Systems." />
 
-  <!-- Google Fonts: Editorial Pairing (Plus Jakarta Sans + Instrument Serif) -->
+  <!-- Google Fonts: Bilingual Editorial Pairing -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=work-5" />
+  <link rel="stylesheet" href="css/style.css?v=work-6" />
   <link rel="preload" as="image" href="assets/images/portrait-fly.webp?v=fly-1" fetchpriority="high" />
+  <!-- GSAP for premium micro-interactions -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="sha512-17EgKjU03TVMWW66V5E8q0ZyiUjIudHuPUCfVKr8b67FTCUVw6vSp/3FpK31eqmDHeEgujdcQNP5ovAxB1l8lZm==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" integrity="sha512-I9c/oAejKfvwLj4CwUQwnGc6fVFhqmPFJZRNB3DazM0pzZKjmf7KUcrF2Myuw/xKKo7a9aeeZXUV+ABkG+Iy2aAw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <!-- Custom Magnetic Cursor (Desktop) -->
@@ -45,10 +50,13 @@
         <span class="brand-text">MAHMOUD</span><span class="brand-dot">.</span>
       </a>
 
-      <button type="button" class="menu-trigger magnetic" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" data-cursor="MENU">
-        <span class="menu-line"></span>
-        <span class="menu-line"></span>
-      </button>
+      <div class="header-controls">
+        <button type="button" class="lang-toggle" data-lang-toggle aria-label="Ø§Ù„ØªØ¨Ø¯ÙŠÙ„ Ø¥Ù„Ù‰ Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</button>
+        <button type="button" class="menu-trigger magnetic" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" data-cursor="MENU">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -91,7 +99,7 @@
         <!-- Editorial Stacked Title Behind & Around Portrait -->
         <div class="hero-stage" id="heroStage">
           <div class="hero-serif-row" data-parallax="0.025">
-            <span class="reveal-mask"><span class="hero-serif hero-serif-left reveal-hero" data-stagger="0">I’m</span></span>
+            <span class="reveal-mask"><span class="hero-serif hero-serif-left reveal-hero" data-stagger="0">Iâ€™m</span></span>
             <span class="reveal-mask"><span class="hero-serif hero-serif-right reveal-hero" data-stagger="1">graphic</span></span>
           </div>
 
@@ -112,7 +120,7 @@
                   fetchpriority="high"
                   decoding="sync"
                   onerror="this.onerror=null; this.src='assets/images/portrait-placeholder.svg'; this.classList.add('is-placeholder');"
-                  alt="Mahmoud Elsayed — Graphic Designer"
+                  alt="Mahmoud Elsayed â€” Graphic Designer"
                   class="hero-portrait"
                   id="heroPortrait"
                 />
@@ -120,7 +128,7 @@
             </div>
             <!-- Floating CTA pill over bottom chest of portrait -->
             <a href="#contact" class="hero-cta-pill magnetic reveal-hero" data-stagger="4" data-cursor="CHAT">
-              <span>LET’S CHAT</span>
+              <span>LETâ€™S CHAT</span>
               <svg class="arrow-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -158,7 +166,7 @@
 
           <div class="blue-band-aside reveal-up">
             <p data-i18n="services.desc">
-              Every visual touchpoint under one creative roof — built for clarity, consistency, and high visual impact.
+              Every visual touchpoint under one creative roof â€” built for clarity, consistency, and high visual impact.
             </p>
             <a href="#contact" class="white-pill-btn magnetic" data-cursor="BOOK">
               <span data-i18n="services.cta">BOOK A CALL</span>
@@ -168,7 +176,7 @@
 
         <!-- Interactive Physics Pills Stage -->
         <div class="pills-arena" id="pillsArena" aria-label="Interactive design services">
-          <div class="pills-hint" data-i18n="services.hint">Drag &amp; toss the pills — click any to explore</div>
+          <div class="pills-hint" data-i18n="services.hint">Drag &amp; toss the pills â€” click any to explore</div>
           <!-- Pills are positioned dynamically by js/physics-pills.js -->
           <button type="button" class="physics-pill" data-service="Social Media" data-i18n="pill.social">Social Media</button>
           <button type="button" class="physics-pill" data-service="Visual Identity" data-i18n="pill.identity">Visual Identity</button>
@@ -186,26 +194,26 @@
     <!-- ==================== KINETIC MARQUEE STRIP ==================== -->
     <div class="marquee-strip" aria-hidden="true">
       <div class="marquee-track">
-        <span>VISUAL IDENTITY</span><span class="star">✦</span>
-        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
-        <span>LOGO SYSTEMS</span><span class="star">✦</span>
-        <span>BRAND GUIDELINES</span><span class="star">✦</span>
-        <span>ART DIRECTION</span><span class="star">✦</span>
-        <span>VISUAL IDENTITY</span><span class="star">✦</span>
-        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
-        <span>LOGO SYSTEMS</span><span class="star">✦</span>
-        <span>BRAND GUIDELINES</span><span class="star">✦</span>
-        <span>ART DIRECTION</span><span class="star">✦</span>
-        <span>VISUAL IDENTITY</span><span class="star">✦</span>
-        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
-        <span>LOGO SYSTEMS</span><span class="star">✦</span>
-        <span>BRAND GUIDELINES</span><span class="star">✦</span>
-        <span>ART DIRECTION</span><span class="star">✦</span>
-        <span>VISUAL IDENTITY</span><span class="star">✦</span>
-        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">✦</span>
-        <span>LOGO SYSTEMS</span><span class="star">✦</span>
-        <span>BRAND GUIDELINES</span><span class="star">✦</span>
-        <span>ART DIRECTION</span><span class="star">✦</span>
+        <span>VISUAL IDENTITY</span><span class="star">âœ¦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">âœ¦</span>
+        <span>LOGO SYSTEMS</span><span class="star">âœ¦</span>
+        <span>BRAND GUIDELINES</span><span class="star">âœ¦</span>
+        <span>ART DIRECTION</span><span class="star">âœ¦</span>
+        <span>VISUAL IDENTITY</span><span class="star">âœ¦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">âœ¦</span>
+        <span>LOGO SYSTEMS</span><span class="star">âœ¦</span>
+        <span>BRAND GUIDELINES</span><span class="star">âœ¦</span>
+        <span>ART DIRECTION</span><span class="star">âœ¦</span>
+        <span>VISUAL IDENTITY</span><span class="star">âœ¦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">âœ¦</span>
+        <span>LOGO SYSTEMS</span><span class="star">âœ¦</span>
+        <span>BRAND GUIDELINES</span><span class="star">âœ¦</span>
+        <span>ART DIRECTION</span><span class="star">âœ¦</span>
+        <span>VISUAL IDENTITY</span><span class="star">âœ¦</span>
+        <span>SOCIAL MEDIA CAMPAIGNS</span><span class="star">âœ¦</span>
+        <span>LOGO SYSTEMS</span><span class="star">âœ¦</span>
+        <span>BRAND GUIDELINES</span><span class="star">âœ¦</span>
+        <span>ART DIRECTION</span><span class="star">âœ¦</span>
       </div>
     </div>
 
@@ -223,7 +231,7 @@
 
           <div class="work-head-right">
             <p class="section-lead" data-i18n="work.lead">
-              A selection of campaigns, identities and visual systems — each built around a clear idea and carried through every touchpoint.
+              A selection of campaigns, identities and visual systems â€” each built around a clear idea and carried through every touchpoint.
             </p>
             <div class="filter-tabs" role="tablist" aria-label="Filter projects">
               <button type="button" class="filter-tab is-active" data-filter="all" data-i18n="work.filterAll">All</button>
@@ -358,7 +366,7 @@
     <footer class="contact-section" id="contact">
       <div class="section-container">
         <div class="contact-hero reveal-up">
-          <span class="eyebrow">LET’S BUILD SOMETHING ICONIC</span>
+          <span class="eyebrow">LETâ€™S BUILD SOMETHING ICONIC</span>
           <h2 class="contact-big-title">
             <span class="reveal-mask"><span class="eh-sans reveal-line">START A</span></span>
             <span class="reveal-mask"><span class="eh-serif reveal-line">project</span></span>
@@ -384,7 +392,7 @@
             <label class="contact-form-wide">Budget<input name="budget" placeholder="Optional" /></label>
             <label class="contact-form-wide">Project details<textarea name="message" rows="5" required></textarea></label>
           </div>
-          <button class="contact-submit magnetic" type="submit">SEND INQUIRY ↗</button>
+          <button class="contact-submit magnetic" type="submit">SEND INQUIRY â†—</button>
           <p id="contactFormStatus" class="contact-form-status" role="status" aria-live="polite"></p>
         </form>
 
@@ -392,38 +400,38 @@
           <a href="https://www.behance.net/mahmoudmouhamed3" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">Behance</span>
             <span class="social-handle">/mahmoudmouhamed3</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
           <a href="https://www.instagram.com/mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">Instagram</span>
             <span class="social-handle">@mahmoudelsayed.studio</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
           <a href="https://www.linkedin.com/in/mahmoud-el-sayed-383b48451" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">LinkedIn</span>
             <span class="social-handle">Mahmoud El-Sayed</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
           <a href="https://www.tiktok.com/@mahmoudelsayed.studio" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">TikTok</span>
             <span class="social-handle">@mahmoudelsayed.studio</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
           <a href="https://www.facebook.com/profile.php?id=61597076212814" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">Facebook</span>
             <span class="social-handle">Mahmoud Elsayed Studio</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
           <a href="https://mahmoudelsayedstudio.github.io" target="_blank" rel="noopener noreferrer" class="social-card magnetic" data-cursor="OPEN">
             <span class="social-platform">Website</span>
             <span class="social-handle">mahmoudelsayedstudio.github.io</span>
-            <span class="social-arrow" aria-hidden="true">↗</span>
+            <span class="social-arrow" aria-hidden="true">â†—</span>
           </a>
         </div>
 
         <div class="footer-bottom">
-          <p class="copyright" data-i18n="footer.copy">© 2026 Mahmoud Elsayed Studio. All rights reserved.</p>
-          <a href="#top" class="back-to-top" data-i18n="footer.top">BACK TO TOP ↑</a>
+          <p class="copyright" data-i18n="footer.copy">Â© 2026 Mahmoud Elsayed Studio. All rights reserved.</p>
+          <a href="#top" class="back-to-top" data-i18n="footer.top">BACK TO TOP â†‘</a>
         </div>
       </div>
     </footer>
@@ -433,7 +441,7 @@
   <div class="project-modal" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="modal-backdrop" id="modalBackdrop"></div>
     <div class="modal-dialog">
-      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">âœ•</button>
       <div class="modal-visual" id="modalVisual"></div>
       <div class="modal-body">
         <span class="modal-cat" id="modalCat"></span>
@@ -447,11 +455,14 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" defer></script>
-  <script src="js/supabase-client.js?v=work-1" defer></script>
-  <script src="js/public-projects.js?v=work-3" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js" defer></script>
+  <script src="js/supabase-client.js?v=work-6" defer></script>
+  <script src="js/i18n.js?v=work-6" defer></script>
+  <script src="js/integrations.js?v=work-6" defer></script>
+  <script src="js/analytics.js?v=work-6" defer></script>
+  <script src="js/public-projects.js?v=work-6" defer></script>
   <script src="js/contact-form.js?v=work-1" defer></script>
   <script src="js/physics-pills.js?v=performance-10" defer></script>
-  <script src="js/main.js?v=work-4" defer></script>
+  <script src="js/main.js?v=work-6" defer></script>
 </body>
 </html>

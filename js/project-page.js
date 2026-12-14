@@ -19,12 +19,16 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[ch]));
 
+  const t = (key, fallback) =>
+    (window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N.t(key) : fallback) || fallback;
+
   const sizes = "(max-width: 1180px) 100vw, 1180px";
+  const pairSizes = "(max-width: 760px) 100vw, (max-width: 1180px) 50vw, 590px";
   const coverSizes = "(max-width: 1500px) 100vw, 1500px";
 
   function imgTag(image, priority, sizesAttr) {
     if (!image) return "";
-    return '<img src="' + esc(image.src) + '"' +
+    return '<img src="' + esc(image.src) + '" data-full="' + esc(image.src) + '"' +
       (image.srcset ? ' srcset="' + esc(image.srcset) + '" sizes="' + (sizesAttr || sizes) + '"' : "") +
       ' alt="' + esc(image.alt || "") + '"' +
       (image.width ? ' width="' + image.width + '"' : "") +
@@ -34,27 +38,31 @@
   }
 
   function setMeta(project) {
+    const isAr = window.PORTFOLIO_I18N && window.PORTFOLIO_I18N.lang === "ar";
+    const suffix = isAr ? " — محمود السيد" : " — Mahmoud Elsayed";
     const description = (project.desc || "").replace(/\s+/g, " ").slice(0, 180);
-    document.title = project.title + " — Mahmoud Elsayed";
+    document.title = project.title + suffix;
     const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute("content", description || "Selected graphic design case study by Mahmoud Elsayed.");
+    if (meta) meta.setAttribute("content", description || t("site.description", "Selected graphic design case study by Mahmoud Elsayed."));
     const ogTitle = document.getElementById("ogTitle");
     const ogDesc = document.getElementById("ogDescription");
     const ogImage = document.getElementById("ogImage");
-    if (ogTitle) ogTitle.setAttribute("content", project.title + " — Mahmoud Elsayed");
+    if (ogTitle) ogTitle.setAttribute("content", project.title + suffix);
     if (ogDesc) ogDesc.setAttribute("content", description);
     if (ogImage && project.cover) ogImage.setAttribute("content", project.cover.src);
     if (ogImage && project.cover) ogImage.setAttribute("content", project.cover.src);
   }
 
+  function imageFigureMarkup(block, sizesAttr) {
+    if (!block.image) return "";
+    return '<figure class="case-image case-reveal">' +
+      imgTag(block.image, false, sizesAttr) +
+      (block.caption ? '<figcaption class="case-caption">' + esc(block.caption) + "</figcaption>" : "") +
+    "</figure>";
+  }
+
   function blockMarkup(block) {
-    if (block.type === "image") {
-      if (!block.image) return "";
-      return '<figure class="case-block case-image case-reveal">' +
-        imgTag(block.image) +
-        (block.caption ? '<figcaption class="case-caption">' + esc(block.caption) + "</figcaption>" : "") +
-      "</figure>";
-    }
+    if (block.type === "image") return imageFigureMarkup(block, sizes);
 
     const text = (block.text || "").trim();
     if (!text) return "";
@@ -63,6 +71,34 @@
       : style === "quote" ? " case-text--quote"
       : style === "caption" ? " case-text--caption" : "";
     return '<div class="case-block case-text' + modifier + ' case-reveal">' + esc(text) + "</div>";
+  }
+
+  // Consecutive images pair up on desktop (CSS collapses to one column on mobile).
+  // The cover block is excluded by its real block id (cover_block_id), never by position.
+  function bodyMarkup(project) {
+    const blocks = (project.blocks || []).filter((block) => !project.coverBlockId || block.id !== project.coverBlockId);
+    let html = "";
+    let i = 0;
+    while (i < blocks.length) {
+      const block = blocks[i];
+      if (block.type === "image" && block.image) {
+        const next = blocks[i + 1];
+        if (next && next.type === "image" && next.image) {
+          html += '<div class="case-image-row">' +
+            imageFigureMarkup(block, pairSizes) +
+            imageFigureMarkup(next, pairSizes) +
+          "</div>";
+          i += 2;
+        } else {
+          html += '<div class="case-image-row case-image-row--single">' + imageFigureMarkup(block, sizes) + "</div>";
+          i += 1;
+        }
+      } else {
+        html += blockMarkup(block);
+        i += 1;
+      }
+    }
+    return html;
   }
 
   function pagerMarkup(projects, project) {
@@ -77,7 +113,7 @@
         ? '<img class="case-pager-thumb" src="' + esc(target.cover.thumb || target.cover.src) + '" alt="" loading="lazy" decoding="async" />'
         : "";
       const body = '<span class="case-pager-body"><span class="case-pager-label">' +
-        (direction === "prev" ? "← Previous project" : "Next project →") +
+        (direction === "prev" ? esc(t("case.prev", "← Previous project")) : esc(t("case.next", "Next project →"))) +
         '</span><span class="case-pager-title">' + esc(target.title) + "</span></span>";
       const content = direction === "prev" ? thumb + body : body + thumb;
       return '<a class="case-pager-link" href="' + esc(target.presentationUrl) + '">' + content + "</a>";
@@ -110,16 +146,16 @@
     page.innerHTML =
       '<div class="case-missing">' +
         "<span class=\"case-kicker\">404</span>" +
-        "<h1>Project not found</h1>" +
-        "<p>" + esc(message || "This case study may have been moved or is no longer published.") + "</p>" +
-        '<a href="index.html#work">Back to selected work</a>' +
+        "<h1>" + esc(t("case.notFound", "Project not found")) + "</h1>" +
+        "<p>" + esc(message || t("case.moved", "This case study may have been moved or is no longer published.")) + "</p>" +
+        '<a href="index.html#work">' + esc(t("case.backWork", "← Back to selected work")) + "</a>" +
       "</div>";
     if (endBar) endBar.hidden = true;
   }
 
   function render(projects) {
     if (!key) {
-      showMissing("No project was requested.");
+      showMissing(t("case.noRequest", "No project was requested."));
       return;
     }
 
@@ -128,7 +164,7 @@
     );
 
     if (!project) {
-      showMissing("This case study may have been moved or is no longer published.");
+      showMissing(t("case.moved", "This case study may have been moved or is no longer published."));
       return;
     }
 
@@ -137,10 +173,10 @@
     const tags = (project.tags || []).filter(Boolean);
     const links = [];
     if (project.behanceUrl) {
-      links.push('<a class="case-link" href="' + esc(project.behanceUrl) + '" target="_blank" rel="noopener noreferrer">Behance <span aria-hidden="true">↗</span></a>');
+      links.push('<a class="case-link" href="' + esc(project.behanceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("case.behance", "Behance")) + "</a>");
     }
     if (project.facebookUrl) {
-      links.push('<a class="case-link" href="' + esc(project.facebookUrl) + '" target="_blank" rel="noopener noreferrer">Facebook post <span aria-hidden="true">↗</span></a>');
+      links.push('<a class="case-link" href="' + esc(project.facebookUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t("case.facebook", "Facebook post")) + "</a>");
     }
 
     page.innerHTML =
@@ -160,8 +196,8 @@
         "</section>" +
         (project.cover ? '<figure class="case-cover">' + imgTag(project.cover, true, coverSizes) + "</figure>" : "") +
         '<section class="case-body" aria-label="Project visuals">' +
-          ((project.blocks || []).map(blockMarkup).join("") ||
-            (project.desc ? "" : '<p class="case-text">More visuals for this project are coming soon.</p>')) +
+          (bodyMarkup(project) ||
+            (project.desc ? "" : '<p class="case-text">' + esc(t("case.moreSoon", "More visuals for this project are coming soon.")) + "</p>")) +
         "</section>" +
         pagerMarkup(projects, project) +
       "</article>";
@@ -183,7 +219,7 @@
     // Safety net if the data bridge never fires (blocked CDN, offline, etc.)
     setTimeout(() => {
       if (page.querySelector(".case-loading")) {
-        showMissing("The project could not be loaded. Please refresh or return to the selected work.");
+        showMissing(t("case.loadFail", "The project could not be loaded. Please refresh or return to the selected work."));
       }
     }, 9000);
   }

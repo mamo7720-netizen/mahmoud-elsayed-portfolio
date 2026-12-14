@@ -86,7 +86,7 @@
           if (row.type === "image") {
             const image = imageData(row.content);
             if (!image) return null;
-            return { type: "image", image: image, caption: (row.content && row.content.caption) || "" };
+            return { id: row.id, type: "image", image: image, caption: (row.content && row.content.caption) || "" };
           }
           return {
             type: "text",
@@ -113,6 +113,7 @@
         facebookUrl: project.facebook_url || "",
         cover: cover,
         coverImage: cover,
+        coverBlockId: coverRow ? coverRow.id : null,
         image: cover ? cover.src : "",
         images: gallery.map((item) => item.src),
         blocks: contentBlocks,

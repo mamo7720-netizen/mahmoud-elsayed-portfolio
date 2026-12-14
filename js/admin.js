@@ -139,6 +139,49 @@
     showLogin();
   });
 
+  const googleLoginBtn = $("#googleLogin");
+  if (googleLoginBtn) {
+    googleLoginBtn.addEventListener("click", async () => {
+      const error = $("#loginError");
+      error.hidden = true;
+      const { error: oauthError } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname,
+          queryParams: { access_type: "offline", prompt: "consent" }
+        }
+      });
+      if (oauthError) {
+        error.textContent = oauthError.message;
+        error.hidden = false;
+      }
+    });
+  }
+
+  const passkeyLoginBtn = $("#passkeyLogin");
+  if (passkeyLoginBtn) {
+    passkeyLoginBtn.addEventListener("click", async () => {
+      const error = $("#loginError");
+      error.hidden = true;
+      if (!client.auth.signInWithPasskey) {
+        error.textContent = "Passkeys are not available in this browser yet. Use email sign-in.";
+        error.hidden = false;
+        return;
+      }
+      passkeyLoginBtn.disabled = true;
+      const { data, error: passkeyError } = await client.auth.signInWithPasskey();
+      passkeyLoginBtn.disabled = false;
+      if (passkeyError) {
+        error.textContent = passkeyError.code === "passkey_disabled"
+          ? "Passkeys are not enabled for this project yet. Use email sign-in."
+          : passkeyError.message;
+        error.hidden = false;
+        return;
+      }
+      if (data && data.user) enterApp(data.user);
+    });
+  }
+
   window.addEventListener("hashchange", route);
   window.addEventListener("beforeunload", (event) => {
     if (state.editor && state.editor.dirty) {
@@ -154,7 +197,24 @@
     $("#app").hidden = true;
   }
 
-  function enterApp(user) {
+  async function enterApp(user) {
+    // Dashboard access requires a real admin account — sign-in alone is not enough.
+    // is_portfolio_admin() checks app_metadata.role / server-side allowlist.
+    let isAdmin = false;
+    try {
+      const { data, error } = await client.rpc("is_portfolio_admin");
+      isAdmin = !error && data === true;
+    } catch (e) { isAdmin = false; }
+    if (!isAdmin) {
+      await client.auth.signOut();
+      showLogin();
+      const error = $("#loginError");
+      if (error) {
+        error.textContent = "This account is not authorized to manage the portfolio.";
+        error.hidden = false;
+      }
+      return;
+    }
     state.user = user;
     $("#loginScreen").hidden = true;
     $("#app").hidden = false;
@@ -181,6 +241,7 @@
       else if (page === "projects") { state.editor = null; await renderProjects(); }
       else if (page === "settings") { state.editor = null; await renderSettings(); }
       else if (page === "accounts") { state.editor = null; await renderAccounts(); }
+      else if (page === "analytics") { state.editor = null; await renderAnalytics(); }
       else if (page === "new") { await openEditor(null); }
       else if (page === "edit") { await openEditor(id); }
       else { location.hash = "#/overview"; }
@@ -207,6 +268,14 @@
     if (projectsRes.error) throw projectsRes.error;
     state.projects = projectsRes.data || [];
     state.blocks = blocksRes.data || [];
+  }
+
+  function statusPill(project) {
+    if (project.published) return '<span class="pill pill-live">Live</span>';
+    if (project.scheduled_at) {
+      return '<span class="pill pill-scheduled">Scheduled · ' + esc(formatDate(project.scheduled_at)) + "</span>";
+    }
+    return '<span class="pill pill-draft">Draft</span>';
   }
 
   function coverFor(project) {
@@ -240,6 +309,7 @@
         '<div class="page-head">' +
           '<div><p class="eyebrow">Studio workspace</p><h1>Overview</h1><p>Everything you have published, and everything still in the studio.</p></div>' +
           '<div class="page-head-actions">' +
+            '<button class="btn btn-sm" type="button" id="btnPdf">Generate PDF</button>' +
             '<a class="btn btn-primary" href="#/new">' + icon("plus") + ' New project</a>' +
           "</div>" +
         "</div>" +
@@ -256,12 +326,15 @@
               return '<a class="recent-row" href="#/edit/' + project.id + '">' +
                 (img ? '<img class="recent-thumb" src="' + esc(img) + '" alt="" loading="lazy" />' : '<span class="recent-thumb"></span>') +
                 '<span><span class="recent-title">' + esc(project.title) + '</span><br /><span class="recent-meta">' + esc([project.category, project.year].filter(Boolean).join(" · ") || "Uncategorised") + "</span></span>" +
-                '<span class="pill ' + (project.published ? "pill-live" : "pill-draft") + '">' + (project.published ? "Live" : "Draft") + "</span>" +
+                statusPill(project) +
                 '<span class="recent-meta">' + formatDate(project.updated_at) + "</span>" +
               "</a>";
             }).join("") + "</div>"
           : '<div class="empty"><strong>No projects yet</strong><span>Start with your strongest piece of work.</span><a class="btn btn-primary btn-sm" href="#/new">Create a project</a></div>') +
       "</div>";
+
+    const pdfButton = $("#btnPdf");
+    if (pdfButton) pdfButton.addEventListener("click", () => openPdfDialog());
   }
 
   /* ----------------------------- projects ------------------------------ */
@@ -298,7 +371,7 @@
       "</a>" +
       '<div class="proj-body">' +
         '<div class="proj-flags">' +
-          '<span class="pill ' + (project.published ? "pill-live" : "pill-draft") + '">' + (project.published ? "Live" : "Draft") + "</span>" +
+          statusPill(project) +
           (project.featured ? '<span class="pill pill-featured">Pinned</span>' : "") +
         "</div>" +
         '<span class="proj-title">' + esc(project.title) + "</span>" +
@@ -353,6 +426,7 @@
       id: null, slug: "", title: "", description: "", category: "", tags: [],
       year: null, behance_url: "", facebook_url: "", featured: false,
       published: false, sort_order: 0, cover_block_id: null, cover_ref: null,
+      published_at: null, scheduled_at: null,
     };
   }
 
@@ -405,6 +479,9 @@
     const ed = state.editor;
     const p = ed.project;
     const tags = Array.isArray(p.tags) ? p.tags.join(", ") : "";
+    const scheduledValue = p.scheduled_at
+      ? new Date(new Date(p.scheduled_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+      : "";
 
     $("#view").innerHTML =
       '<div class="editor">' +
@@ -465,6 +542,7 @@
               '<div class="switch-row"><span>Featured / pinned</span><label class="switch"><input name="featured" type="checkbox"' + (p.featured ? " checked" : "") + " /><i></i></label></div>" +
               '<div class="switch-row"><span>Published</span><label class="switch"><input name="published" type="checkbox"' + (p.published ? " checked" : "") + " /><i></i></label></div>" +
               '<label class="field"><span>Display order</span><input name="sort_order" type="number" value="' + (p.sort_order || 0) + '" /><small>Lower numbers show first.</small></label>' +
+              '<label class="field"><span>Schedule publication</span><input name="scheduled_at" type="datetime-local" value="' + esc(scheduledValue) + '" /><small>Leave empty to publish manually. Scheduled projects publish automatically on the server at this time.</small></label>' +
             "</div>" +
             '<div id="inspectorBlock" class="inspector-group"></div>' +
             '<div class="inspector-foot">' +
@@ -1167,6 +1245,13 @@
     buttons.forEach((button) => { if (button) button.disabled = true; });
 
     try {
+      // scheduled_at = requested future time (server cron publishes then).
+      // published_at keeps its meaning: the actual moment it went live.
+      const scheduleInput = $('.inspector [name="scheduled_at"]');
+      const scheduleDate = scheduleInput && scheduleInput.value ? new Date(scheduleInput.value) : null;
+      const hasFutureSchedule = !!scheduleDate && !isNaN(scheduleDate.getTime()) && scheduleDate > new Date();
+      const publishesNow = publish === true && !hasFutureSchedule;
+
       const payload = {
         title: p.title.trim(),
         slug: (p.slug || "").trim() || slugify(p.title),
@@ -1177,8 +1262,10 @@
         behance_url: p.behance_url || null,
         facebook_url: p.facebook_url || null,
         featured: !!p.featured,
-        published: publish === true ? true : p.published,
+        published: publishesNow ? true : (hasFutureSchedule ? false : p.published),
+        scheduled_at: hasFutureSchedule ? scheduleDate.toISOString() : (publishesNow ? null : (p.scheduled_at || null)),
         sort_order: Number(p.sort_order) || 0,
+        published_at: publishesNow ? null : (p.published || false ? p.published_at : null),
         cover_block_id: null,
       };
 
@@ -1210,6 +1297,7 @@
       p.cover_block_id = coverId;
       p.published = payload.published;
       p.published_at = publishedAt;
+      p.scheduled_at = payload.scheduled_at;
       p.slug = payload.slug;
       ed.dirty = false;
       ed.loadedIds = ed.blocks.map((block) => block.dbId).filter(Boolean);
@@ -1218,8 +1306,17 @@
       if (publishedInput) publishedInput.checked = p.published;
       updatePublishButton();
       const published = !!payload.published;
-      setSaveState(published ? "Live · " + formatDate(publishedAt) : "Draft saved");
-      toast(publish === true ? "Project published" : published ? "Changes saved" : "Draft saved");
+      const scheduleInputAfter = $('.inspector [name="scheduled_at"]');
+      if (scheduleInputAfter && payload.scheduled_at) {
+        scheduleInputAfter.value = new Date(new Date(payload.scheduled_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+      if (payload.scheduled_at && !published) {
+        setSaveState("Scheduled · " + formatDate(payload.scheduled_at));
+        toast("Project scheduled for " + formatDate(payload.scheduled_at));
+      } else {
+        setSaveState(published ? "Live · " + formatDate(publishedAt) : "Draft saved");
+        toast(publish === true ? "Project published" : published ? "Changes saved" : "Draft saved");
+      }
       return true;
     } catch (error) {
       console.error(error);
@@ -1302,7 +1399,9 @@
     const coverBlock = ed.blocks.find((block) => block.id === p.cover_ref);
     const cover = coverBlock ? blockImage(coverBlock) : null;
 
-    const blocksHTML = ed.blocks.map((block) => {
+    const blocksHTML = ed.blocks
+      .filter((block) => !coverBlock || block.id !== coverBlock.id)
+      .map((block) => {
       if (block.type === "image") {
         const image = blockImage(block);
         if (!image) return "";
@@ -1329,7 +1428,7 @@
             "<h1>" + esc(p.title || "Untitled project") + "</h1>" +
             (p.description ? '<p class="preview-desc">' + esc(p.description) + "</p>" : "") +
             '<div class="preview-meta">' +
-              (p.published ? '<span class="pill pill-live">Live</span>' : '<span class="pill pill-draft">Draft</span>') +
+              statusPill(p) +
               (p.featured ? '<span class="pill pill-featured">Featured</span>' : "") +
               (Array.isArray(p.tags) ? p.tags.map((tag) => '<span class="pill pill-draft">' + esc(tag) + "</span>").join("") : "") +
             "</div>" +
@@ -1510,9 +1609,122 @@
     });
   }
 
+  /* ----------------------------- analytics ------------------------------ */
+
+  async function renderAnalytics(days) {
+    const range = typeof days === "number" ? days : 30;
+    await loadProjects();
+
+    let viewsQuery = client.from("page_views").select("*").order("created_at", { ascending: false }).limit(5000);
+    if (range > 0) viewsQuery = viewsQuery.gte("created_at", new Date(Date.now() - range * 86400000).toISOString());
+    const [viewsRes, logRes] = await Promise.all([
+      viewsQuery,
+      client.from("publish_log").select("*").order("created_at", { ascending: false }).limit(10)
+    ]);
+    if (viewsRes.error) throw viewsRes.error;
+
+    const rows = viewsRes.data || [];
+    const isCta = (row) => (row.path || "").includes("#cta-");
+    const visits = rows.filter((row) => !isCta(row));
+    const ctaClicks = rows.filter(isCta);
+    const uniqueVisitors = new Set(visits.map((row) => row.visitor_id).filter(Boolean)).size;
+
+    const titleBySlug = {};
+    state.projects.forEach((p) => { titleBySlug[p.slug] = p.title; });
+
+    function countBy(list, keyFn) {
+      const map = new Map();
+      list.forEach((row) => {
+        const key = keyFn(row) || "—";
+        map.set(key, (map.get(key) || 0) + 1);
+      });
+      return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+    }
+
+    const projectViews = countBy(
+      visits.filter((row) => row.project_slug || row.project_id),
+      (row) => row.project_slug || row.project_id
+    ).map(([key, count]) => [titleBySlug[key] || key, count]);
+    const landingPages = countBy(visits, (row) => (row.path || "").split("#")[0]).slice(0, 8);
+    const referrers = countBy(visits, (row) => row.referrer_host || "(direct)").slice(0, 8);
+    const ctaBreakdown = countBy(ctaClicks, (row) => (row.path || "").split("#")[1] || "cta").slice(0, 8);
+    const maxProjectViews = projectViews.length ? projectViews[0][1] : 1;
+
+    const rangeButton = (value, label) =>
+      '<button type="button" class="btn btn-sm ' + (range === value ? "btn-primary" : "btn-quiet") +
+      '" data-analytics-range="' + value + '">' + label + "</button>";
+
+    const bars = projectViews.length
+      ? '<div class="analytics-bars">' + projectViews.slice(0, 10).map(([title, count]) =>
+          '<div class="analytics-bar-row"><span>' + esc(title) + '</span>' +
+          '<span class="analytics-bar-track"><span class="analytics-bar-fill" style="width:' +
+          Math.max(2, Math.round((count / maxProjectViews) * 100)) + '%"></span></span>' +
+          "<strong>" + count + "</strong></div>").join("") + "</div>"
+      : "<p>No project views yet in this range.</p>";
+
+    const listHtml = (entries, emptyText) => entries.length
+      ? '<ul class="analytics-list">' + entries.map(([label, count]) =>
+          "<li>" + esc(label) + " — <strong>" + count + "</strong></li>").join("") + "</ul>"
+      : "<p>" + emptyText + "</p>";
+
+    const logs = logRes.data || [];
+
+    $("#view").innerHTML =
+      '<div class="view-inner">' +
+        '<div class="page-head">' +
+          '<div><p class="eyebrow">Analytics</p><h1>Portfolio analytics</h1><p>Real first-party data collected on this site: page views, project views, referrers, and contact-button clicks. Unique visitors use a random local ID stored only in the visitor browser.</p></div>' +
+          '<div class="page-head-actions">' +
+            rangeButton(7, "7 days") + rangeButton(30, "30 days") + rangeButton(90, "90 days") + rangeButton(0, "All time") +
+          "</div>" +
+        "</div>" +
+        '<div class="stat-grid">' +
+          '<div class="stat is-accent"><span class="stat-label">Page views</span><span class="stat-value">' + visits.length + "</span></div>" +
+          '<div class="stat"><span class="stat-label">Unique visitors</span><span class="stat-value">' + uniqueVisitors + "</span></div>" +
+          '<div class="stat"><span class="stat-label">Contact CTA clicks</span><span class="stat-value">' + ctaClicks.length + "</span></div>" +
+        "</div>" +
+        '<div class="settings-grid">' +
+          '<section class="card"><h2>Most viewed projects</h2><p>Views per project in the selected range.</p>' + bars + "</section>" +
+          '<section class="card"><h2>Top landing pages</h2><p>Where visits entered the site.</p>' + listHtml(landingPages, "No visits yet.") + "</section>" +
+          '<section class="card"><h2>Traffic sources</h2><p>Referring hostnames; direct visits have no referrer.</p>' + listHtml(referrers, "No referrer data yet.") + "</section>" +
+          '<section class="card"><h2>Contact button clicks</h2><p>Which contact actions visitors used.</p>' + listHtml(ctaBreakdown, "No CTA clicks yet.") + "</section>" +
+          '<section class="card" style="grid-column:1/-1"><h2>Recent scheduled publications</h2><p>Server-side publishing log from the scheduler.</p>' +
+            (logs.length
+              ? '<ul class="analytics-list">' + logs.map((log) =>
+                  "<li>" + esc(log.project_slug || log.project_id) + " — " + esc(log.status) + " · " + esc(formatDate(log.created_at)) +
+                  (log.error_message ? " · " + esc(log.error_message) : "") + "</li>").join("") + "</ul>"
+              : "<p>No scheduled publications have run yet.</p>") +
+          "</section>" +
+        "</div>" +
+      "</div>";
+
+    $$("[data-analytics-range]").forEach((button) => {
+      button.addEventListener("click", () => renderAnalytics(Number(button.dataset.analyticsRange)));
+    });
+  }
+
   async function renderSettings() {
     const { data: profile } = await client.from("profile").select("*").eq("id", true).maybeSingle();
     const socials = (profile && profile.socials) || {};
+    const { data: integrationRows } = await client.from("integration_settings").select("*");
+    const integrationsByProvider = {};
+    (integrationRows || []).forEach((row) => { integrationsByProvider[row.provider] = row; });
+
+    const integrationMeta = [
+      { id: "ga4", label: "Google Analytics 4", hint: "Measurement ID, e.g. G-XXXXXXXXXX. Loads gtag.js only.", pattern: /^G-[A-Z0-9]{4,}$/i },
+      { id: "gtm", label: "Google Tag Manager", hint: "Container ID, e.g. GTM-XXXXXXX. Loads gtm.js only.", pattern: /^GTM-[A-Z0-9]+$/i },
+      { id: "meta_pixel", label: "Meta Pixel", hint: "Pixel ID (numbers only). Loads fbevents.js only.", pattern: /^\d{5,}$/ },
+      { id: "cloudflare_web_analytics", label: "Cloudflare Web Analytics", hint: "Site token from Cloudflare Web Analytics (public beacon token, not an API key).", pattern: /^[A-Za-z0-9_-]{10,}$/ },
+      { id: "gsc", label: "Google Search Console", hint: "HTML-tag verification token. Adds a meta tag only.", pattern: /^[A-Za-z0-9_-]{8,}$/ }
+    ];
+    const integrationRowsHtml = integrationMeta.map((meta) => {
+      const row = integrationsByProvider[meta.id] || { config_value: "", enabled: false };
+      return '<div class="integration-row" data-provider="' + meta.id + '">' +
+        '<label class="inline-check"><input type="checkbox" data-integration-enabled="' + meta.id + '"' + (row.enabled ? " checked" : "") + " /></label>" +
+        '<label class="field"><span>' + esc(meta.label) + '</span><input data-integration-value="' + meta.id + '" value="' + esc(row.config_value) + '" autocomplete="off" pla' +
+          'ceholder="Leave empty to disable" /><small>' + esc(meta.hint) + "</small></label>" +
+        '<span class="pill ' + (row.enabled ? "pill-live" : "pill-draft") + '">' + (row.enabled ? "Enabled" : "Off") + "</span>" +
+      "</div>";
+    }).join("");
 
     $("#view").innerHTML =
       '<div class="view-inner">' +
@@ -1537,6 +1749,17 @@
               '<label class="field"><span>New password</span><input name="next" type="password" autocomplete="new-password" minlength="8" required /></label>' +
               '<label class="field"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" required /></label>' +
               '<button class="btn btn-primary btn-sm" type="submit">Update password</button>' +
+            "</form>" +
+          "</section>" +
+          '<section class="card">' +
+            "<h2>Passkeys</h2><p>Register a passkey on this device (Windows Hello, Touch ID, or a password manager) for passwordless sign-in. Requires Passkeys enabled in Supabase Authentication settings.</p>" +
+            '<div id="passkeyList"><p>Loading passkeys…</p></div>' +
+            '<button class="btn btn-sm" id="btnRegisterPasskey" type="button">Register a passkey on this device</button>' +
+          "</section>" +
+          '<section class="card" style="grid-column:1/-1">' +
+            "<h2>External integrations</h2><p>Only the approved providers below can load, and only with a validated ID. No arbitrary scripts are accepted. IDs are public measurement IDs — never paste secret API keys here.</p>" +
+            '<form id="integrationsForm">' + integrationRowsHtml +
+              '<button class="btn btn-primary btn-sm" type="submit">Save integrations</button>' +
             "</form>" +
           "</section>" +
         "</div>" +
@@ -1586,6 +1809,273 @@
       }
       form.reset();
       toast("Password updated");
+    });
+
+    // Passkeys (Supabase Auth, experimental passkey API)
+    const passkeyBox = $("#passkeyList");
+    async function loadPasskeys() {
+      if (!passkeyBox) return;
+      if (!client.auth.passkey || !client.auth.passkey.list) {
+        passkeyBox.innerHTML = "<p>Passkeys are not available in this browser yet.</p>";
+        return;
+      }
+      const { data, error } = await client.auth.passkey.list();
+      if (error) {
+        passkeyBox.innerHTML = "<p>" + esc(error.message) + "</p>";
+        return;
+      }
+      const list = data || [];
+      passkeyBox.innerHTML = list.length
+        ? '<ul class="analytics-list">' + list.map((passkey) =>
+            "<li>" + esc(passkey.friendly_name || "Passkey") + " · " + esc(formatDate(passkey.created_at)) +
+            ' <button class="btn btn-sm btn-quiet" type="button" data-delete-passkey="' + esc(passkey.id) + '">Remove</button></li>').join("") + "</ul>"
+        : "<p>No passkeys registered for this account yet.</p>";
+      $$("[data-delete-passkey]", passkeyBox).forEach((button) => {
+        button.addEventListener("click", async () => {
+          const { error: deleteError } = await client.auth.passkey.delete({ passkeyId: button.dataset.deletePasskey });
+          if (deleteError) toast("Passkey not removed: " + deleteError.message, "error");
+          else { toast("Passkey removed"); loadPasskeys(); }
+        });
+      });
+    }
+    loadPasskeys();
+    const registerPasskeyBtn = $("#btnRegisterPasskey");
+    if (registerPasskeyBtn) {
+      registerPasskeyBtn.addEventListener("click", async () => {
+        if (!client.auth.registerPasskey) {
+          toast("Passkey registration is not available in this browser yet.", "error");
+          return;
+        }
+        registerPasskeyBtn.disabled = true;
+        const { error } = await client.auth.registerPasskey();
+        registerPasskeyBtn.disabled = false;
+        if (error) {
+          toast(error.code === "passkey_disabled"
+            ? "Passkeys are not enabled in Supabase yet (Authentication → Passkeys)."
+            : "Passkey not registered: " + error.message, "error");
+        } else {
+          toast("Passkey registered on this device");
+          loadPasskeys();
+        }
+      });
+    }
+
+    $("#integrationsForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = $('button[type="submit"]', form);
+      const rows = integrationMeta.map((meta) => ({
+        provider: meta.id,
+        config_value: $('[data-integration-value="' + meta.id + '"]', form).value.trim(),
+        enabled: $('[data-integration-enabled="' + meta.id + '"]', form).checked,
+        updated_at: new Date().toISOString()
+      }));
+      const invalid = rows.find((row) => {
+        const meta = integrationMeta.find((m) => m.id === row.provider);
+        return row.config_value !== "" && !meta.pattern.test(row.config_value);
+      });
+      if (invalid) {
+        toast("Invalid ID format for " + invalid.provider + ". Nothing was saved.", "error");
+        return;
+      }
+      button.disabled = true;
+      const clean = rows.map((row) => row.enabled ? row : Object.assign({}, row, { enabled: false }));
+      const { error } = await client.from("integration_settings").upsert(clean, { onConflict: "provider" });
+      button.disabled = false;
+      if (error) toast("Integrations not saved: " + error.message, "error");
+      else { toast("Integrations saved"); renderSettings(); }
+    });
+  }
+  /* ---- PDF Portfolio Generation (real images, selectable projects) ---- */
+
+  async function imageToDataUrl(url) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const blob = await response.blob();
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function projectImageUrls(project) {
+    const projectBlocks = state.blocks
+      .filter((block) => block.project_id === project.id && block.type === "image")
+      .sort((a, b) => a.position - b.position);
+    const toUrl = (block) => {
+      const content = block.content || {};
+      if (content.external && content.url) return content.url;
+      if (!content.src) return null;
+      return publicUrl(content.src);
+    };
+    const coverBlock = projectBlocks.find((block) => block.id === project.cover_block_id) || projectBlocks[0] || null;
+    return {
+      cover: coverBlock ? toUrl(coverBlock) : null,
+      gallery: projectBlocks
+        .filter((block) => !coverBlock || block.id !== coverBlock.id)
+        .map(toUrl)
+        .filter(Boolean)
+        .slice(0, 3)
+    };
+  }
+
+  function addPdfImage(doc, dataUrl, x, y, maxWidth, maxHeight) {
+    try {
+      const props = doc.getImageProperties(dataUrl);
+      const ratio = props.height / props.width;
+      let width = maxWidth;
+      let height = width * ratio;
+      if (height > maxHeight) {
+        height = maxHeight;
+        width = height / ratio;
+      }
+      doc.addImage(dataUrl, props.format || "WEBP", x, y, width, height);
+      return y + height;
+    } catch (e) {
+      return y;
+    }
+  }
+
+  async function generatePdfPortfolio(selectedIds) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      toast("PDF library did not load. Check your connection and try again.", "error");
+      return;
+    }
+    await loadProjects();
+    const wanted = new Set(selectedIds || []);
+    const projects = state.projects
+      .filter((p) => p.published && wanted.has(p.id))
+      .sort((a, b) => ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || a.sort_order - b.sort_order);
+    if (!projects.length) {
+      toast("Select at least one published project.", "error");
+      return;
+    }
+
+    const { data: profile } = await client.from("profile").select("*").eq("id", true).maybeSingle();
+    const socials = (profile && profile.socials) || {};
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 15;
+    const contentWidth = pageWidth - margin * 2;
+
+    // Cover page
+    doc.setFillColor(26, 59, 255);
+    doc.rect(0, 0, pageWidth, pageHeight, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(30);
+    doc.text((profile && profile.display_name) || "Mahmoud Elsayed", pageWidth / 2, 120, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(14);
+    doc.text((profile && profile.headline) || "Social Media & Visual Identity Designer", pageWidth / 2, 134, { align: "center" });
+    doc.setFontSize(11);
+    const contactLines = [
+      profile && profile.email ? profile.email : null,
+      socials.website || null,
+      profile && profile.location ? profile.location : null,
+      projects.length + (projects.length === 1 ? " selected project" : " selected projects")
+    ].filter(Boolean);
+    contactLines.forEach((line, i) => doc.text(line, pageWidth / 2, 252 + i * 8, { align: "center" }));
+    doc.setFontSize(9);
+    doc.text("Selected work · " + new Date().getFullYear(), pageWidth / 2, 284, { align: "center" });
+
+    for (const project of projects) {
+      doc.addPage();
+      const images = projectImageUrls(project);
+      let y = margin;
+
+      const coverData = images.cover ? await imageToDataUrl(images.cover) : null;
+      if (coverData) y = addPdfImage(doc, coverData, margin, y, contentWidth, 118) + 8;
+
+      doc.setTextColor(26, 59, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      const titleLines = doc.splitTextToSize(project.title || "Untitled project", contentWidth);
+      doc.text(titleLines, margin, y);
+      y += titleLines.length * 8 + 2;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(90, 98, 117);
+      const meta = [project.category, project.year ? String(project.year) : "", (project.tags || []).join(", ")]
+        .filter(Boolean).join(" · ");
+      if (meta) { doc.text(doc.splitTextToSize(meta, contentWidth), margin, y); y += 7; }
+
+      if (project.description) {
+        doc.setTextColor(11, 13, 20);
+        doc.setFontSize(11);
+        const descLines = doc.splitTextToSize(project.description, contentWidth);
+        doc.text(descLines, margin, y);
+        y += descLines.length * 5.2 + 4;
+      }
+
+      for (const url of images.gallery) {
+        const dataUrl = await imageToDataUrl(url);
+        if (!dataUrl) continue;
+        if (y > pageHeight - 55) { doc.addPage(); y = margin; }
+        y = addPdfImage(doc, dataUrl, margin, y, contentWidth, 72) + 7;
+      }
+
+      if (project.behance_url) {
+        doc.setFontSize(9);
+        doc.setTextColor(26, 59, 255);
+        doc.text(project.behance_url, margin, pageHeight - 12);
+      }
+    }
+
+    doc.save("Mahmoud-Elsayed-Portfolio.pdf");
+    toast("PDF portfolio generated");
+  }
+
+  async function openPdfDialog() {
+    await loadProjects();
+    const published = state.projects.filter((p) => p.published);
+    if (!published.length) {
+      toast("Publish a project first, then generate the PDF.", "error");
+      return;
+    }
+    const defaultChecked = published.some((p) => p.featured) ? published.filter((p) => p.featured) : published;
+    const root = $("#modalRoot");
+    root.innerHTML =
+      '<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">' +
+        '<div class="modal" style="width:min(560px,100%)">' +
+          '<h2 id="pdfTitle">Generate PDF portfolio</h2>' +
+          "<p>Choose the published projects to include. The PDF uses the real stored images and their metadata.</p>" +
+          '<div class="pdf-project-list">' +
+            published.map((p) =>
+              '<label class="inline-check"><input type="checkbox" value="' + esc(p.id) + '"' +
+              (defaultChecked.some((d) => d.id === p.id) ? " checked" : "") + " /> " +
+              esc(p.title) + (p.featured ? ' <span class="pill pill-featured">Featured</span>' : "") + "</label>"
+            ).join("") +
+          "</div>" +
+          '<div class="modal-actions">' +
+            '<button class="btn btn-sm" type="button" data-close>Cancel</button>' +
+            '<button class="btn btn-sm btn-primary" type="button" data-generate>Generate PDF</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    const close = () => { root.innerHTML = ""; };
+    $('[data-close]', root).addEventListener("click", close);
+    root.querySelector(".modal-backdrop").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) close();
+    });
+    $('[data-generate]', root).addEventListener("click", async (event) => {
+      const ids = $$(".pdf-project-list input:checked", root).map((input) => input.value);
+      if (!ids.length) { toast("Select at least one project.", "error"); return; }
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Building PDF…";
+      close();
+      await generatePdfPortfolio(ids);
     });
   }
 })();
