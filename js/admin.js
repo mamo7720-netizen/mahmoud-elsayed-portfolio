@@ -180,6 +180,7 @@
       if (page === "overview") { state.editor = null; await renderOverview(); }
       else if (page === "projects") { state.editor = null; await renderProjects(); }
       else if (page === "settings") { state.editor = null; await renderSettings(); }
+      else if (page === "accounts") { state.editor = null; await renderAccounts(); }
       else if (page === "new") { await openEditor(null); }
       else if (page === "edit") { await openEditor(id); }
       else { location.hash = "#/overview"; }
@@ -1350,6 +1351,165 @@
 
   /* ------------------------------ settings ----------------------------- */
 
+  /* ----------------------------- accounts ------------------------------ */
+
+  function accountRow(user) {
+    const self = state.user && user.id === state.user.id;
+    return '<div class="account" data-account="' + esc(user.id) + '">' +
+      '<div class="account-row">' +
+        '<div class="account-id"><strong>' + esc(user.email) + "</strong><span>" +
+          (self ? "Signed in here" : "Created " + formatDate(user.created_at)) +
+          (user.last_sign_in_at ? " · Last sign-in " + formatDate(user.last_sign_in_at) : " · Never signed in") +
+        "</span></div>" +
+        '<div class="account-actions">' +
+          '<button class="btn btn-sm btn-quiet" type="button" data-set-password="' + esc(user.id) + '">Set password</button>' +
+          (self ? "" : '<button class="btn btn-sm btn-quiet" type="button" data-remove-account="' + esc(user.id) + '" data-email="' + esc(user.email) + '">Delete</button>') +
+        "</div>" +
+      "</div>" +
+      '<form class="account-form" data-password-form hidden>' +
+        '<label class="field"><span>New password for ' + esc(user.email) + '</span><input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>' +
+        '<label class="field"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" required /></label>' +
+        '<div class="account-form-actions"><button class="btn btn-sm btn-primary" type="submit">Save password</button><button class="btn btn-sm" type="button" data-cancel>Cancel</button></div>' +
+      "</form>" +
+    "</div>";
+  }
+
+  function confirmRemoveAccount(id, email) {
+    const root = $("#modalRoot");
+    root.innerHTML =
+      '<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delAccountTitle">' +
+        '<div class="modal">' +
+          '<h2 id="delAccountTitle">Delete account?</h2>' +
+          "<p>" + esc(email) + " will no longer be able to sign in. Project content stays untouched.</p>" +
+          '<div class="modal-actions">' +
+            '<button class="btn btn-sm" type="button" data-close>Cancel</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-confirm>Delete account</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    const close = () => { root.innerHTML = ""; };
+    $("[data-close]", root).addEventListener("click", close);
+    root.querySelector(".modal-backdrop").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) close();
+    });
+    $("[data-confirm]", root).addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Deleting…";
+      const { error } = await client.rpc("studio_delete_user", { p_id: id });
+      if (error) {
+        toast("Delete failed: " + error.message, "error");
+        button.disabled = false;
+        button.textContent = "Delete account";
+        return;
+      }
+      close();
+      toast("Account deleted");
+      renderAccounts();
+    });
+  }
+
+  async function renderAccounts() {
+    const { data, error } = await client.rpc("studio_list_users");
+    if (error) throw error;
+    const users = data || [];
+
+    $("#view").innerHTML =
+      '<div class="view-inner">' +
+        '<div class="page-head"><div><p class="eyebrow">Access</p><h1>Sign-in accounts</h1><p>Create a dashboard login, set a new password, or remove an account you no longer need.</p></div></div>' +
+        '<div class="settings-grid">' +
+          '<section class="card">' +
+            "<h2>Add account</h2><p>The new login works right away.</p>" +
+            '<form id="accountForm">' +
+              '<label class="field"><span>Email</span><input name="email" type="email" autocomplete="off" required placeholder="name@studio.com" /></label>' +
+              '<label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters" /></label>' +
+              '<label class="field"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" required /></label>' +
+              '<button class="btn btn-primary btn-sm" type="submit">Create account</button>' +
+            "</form>" +
+          "</section>" +
+          '<section class="card">' +
+            "<h2>Accounts</h2><p>" + users.length + (users.length === 1 ? " sign-in account." : " sign-in accounts.") + "</p>" +
+            '<div class="account-list">' + users.map(accountRow).join("") + "</div>" +
+          "</section>" +
+        "</div>" +
+      "</div>";
+
+    $("#accountForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = $('button[type="submit"]', form);
+      if (form.password.value !== form.confirm.value) {
+        toast("Passwords do not match", "error");
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Creating…";
+      const { error: createError } = await client.rpc("studio_create_user", {
+        p_email: form.email.value.trim(),
+        p_password: form.password.value,
+      });
+      button.disabled = false;
+      button.textContent = "Create account";
+      if (createError) {
+        toast("Account not created: " + createError.message, "error");
+        return;
+      }
+      toast("Account created");
+      renderAccounts();
+    });
+
+    $$("[data-set-password]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const account = button.closest(".account");
+        const form = $("[data-password-form]", account);
+        form.hidden = !form.hidden;
+        if (!form.hidden) $("input", form).focus();
+      });
+    });
+
+    $$("[data-cancel]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const form = button.closest("[data-password-form]");
+        form.reset();
+        form.hidden = true;
+      });
+    });
+
+    $$("[data-password-form]").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const id = form.closest(".account").dataset.account;
+        const self = state.user && id === state.user.id;
+        if (form.password.value !== form.confirm.value) {
+          toast("Passwords do not match", "error");
+          return;
+        }
+        const button = $('button[type="submit"]', form);
+        button.disabled = true;
+        button.textContent = "Saving…";
+        const { error: pwError } = await client.rpc("studio_set_password", { p_id: id, p_password: form.password.value });
+        button.disabled = false;
+        button.textContent = "Save password";
+        if (pwError) {
+          toast("Password not changed: " + pwError.message, "error");
+          return;
+        }
+        if (self) {
+          toast("Password updated. Sign in with the new one.");
+          await client.auth.signOut();
+          showLogin();
+          return;
+        }
+        toast("Password updated");
+        renderAccounts();
+      });
+    });
+
+    $$("[data-remove-account]").forEach((button) => {
+      button.addEventListener("click", () => confirmRemoveAccount(button.dataset.removeAccount, button.dataset.email));
+    });
+  }
+
   async function renderSettings() {
     const { data: profile } = await client.from("profile").select("*").eq("id", true).maybeSingle();
     const socials = (profile && profile.socials) || {};
@@ -1371,7 +1531,7 @@
             "</form>" +
           "</section>" +
           '<section class="card">' +
-            "<h2>Password</h2><p>Changing it signs out every other session.</p>" +
+            "<h2>Password</h2><p>Changing it signs out every other session. Don't remember the current one? Set a new password from Accounts.</p>" +
             '<form id="passwordForm">' +
               '<label class="field"><span>Current password</span><input name="current" type="password" autocomplete="current-password" required /></label>' +
               '<label class="field"><span>New password</span><input name="next" type="password" autocomplete="new-password" minlength="8" required /></label>' +
