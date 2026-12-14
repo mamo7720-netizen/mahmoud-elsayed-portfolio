@@ -15,7 +15,7 @@
   <script>document.documentElement.classList.add("js-motion");</script>
   <noscript><style>#preloader{display:none!important}</style></noscript>
   <link rel="stylesheet" href="css/style.css?v=work-8" />
-  <link rel="stylesheet" href="css/incoming-call.css?v=call-6" />
+  <link rel="stylesheet" href="css/incoming-call.css?v=call-8" />
   <link rel="preload" as="image" href="assets/images/portrait-fly.webp?v=fly-1" fetchpriority="high" />
   <!-- GSAP for premium micro-interactions -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" integrity="sha512-16esztaSRplJROstbIIdwX3N97V1+pZvV33ABoG1H2OyTttBxEGkTsoIVsiP1iaTtM8b3+hu2kB6pQ4Clr5yug==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -442,7 +442,7 @@
     </footer>
   </main>
 
-  <!-- Interactive Incoming Call (arrives in the final contact section) -->
+  <!-- Interactive Incoming Call (widget arrives after 10s; pop-up opens on click) -->
   <div class="incoming-call" id="incomingCall" data-whatsapp-number="201041860809">
     <div class="ic-float" id="icFloat">
       <div class="ic-rings" aria-hidden="true"><span></span><span></span></div>
@@ -462,30 +462,40 @@
     </div>
   </div>
 
-  <div class="ic-modal" id="icModal" aria-hidden="true">
+  <div class="ic-modal" id="icModal" data-whatsapp-number="201041860809" aria-hidden="true">
     <div class="ic-overlay" id="icOverlay"></div>
     <div class="ic-card" role="dialog" aria-modal="true" aria-labelledby="icName" aria-describedby="icRole">
-      <div class="ic-card-top">
-        <span class="ic-pill"><span class="ic-pill-dot"></span>INCOMING CALL</span>
+      <div class="ic-card-top" data-ic-in>
+        <span class="ic-pill">
+          <span class="ic-pill-dot"></span>INCOMING CALL
+          <span class="ic-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+        </span>
         <button type="button" class="ic-close" id="icClose" aria-label="Close incoming call">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <div class="ic-card-main">
+      <div class="ic-card-main" data-ic-in>
         <div class="ic-avatar-wrap">
           <span class="ic-avatar-ring" aria-hidden="true"></span>
           <span class="ic-avatar-ring" aria-hidden="true"></span>
-          <img class="ic-avatar" src="assets/images/portrait-fly.webp?v=fly-1" alt="Mahmoud Elsayed" width="92" height="92" />
+          <img class="ic-avatar" src="assets/images/portrait-fly.webp?v=fly-1" alt="Mahmoud Elsayed" width="94" height="94" />
+          <span class="ic-available" aria-hidden="true"></span>
         </div>
         <div class="ic-identity">
           <h2 class="ic-name" id="icName">Mahmoud Elsayed</h2>
           <p class="ic-role" id="icRole">STRATEGIC BRAND DESIGNER</p>
         </div>
       </div>
-      <p class="ic-note" id="icNote" aria-live="polite"></p>
-      <div class="ic-actions" id="icActions">
-        <button type="button" class="ic-btn ic-answer" id="icAnswer">Answer</button>
-        <button type="button" class="ic-btn ic-decline" id="icDecline">Decline</button>
+      <p class="ic-note" id="icNote" aria-live="polite" data-ic-in></p>
+      <div class="ic-actions" id="icActions" data-ic-in>
+        <button type="button" class="ic-btn ic-answer" id="icAnswer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.2 2.3 3.1 4.2 5.4 5.4l1.8-1.8c.2-.2.5-.3.8-.2 1 .3 2 .5 3.1.5.4 0 .7.3.7.7v2.9c0 .4-.3.7-.7.7-8 0-14.5-6.5-14.5-14.5 0-.4.3-.7.7-.7h2.9c.4 0 .7.3.7.7 0 1.1.2 2.1.5 3.1.1.3 0 .6-.2.8l-1.9 1.4z"/></svg>
+          <span class="ic-btn-label" id="icAnswerLabel">Answer</span>
+        </button>
+        <button type="button" class="ic-btn ic-decline" id="icDecline">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform: rotate(135deg)"><path d="M6.6 10.8c1.2 2.3 3.1 4.2 5.4 5.4l1.8-1.8c.2-.2.5-.3.8-.2 1 .3 2 .5 3.1.5.4 0 .7.3.7.7v2.9c0 .4-.3.7-.7.7-8 0-14.5-6.5-14.5-14.5 0-.4.3-.7.7-.7h2.9c.4 0 .7.3.7.7 0 1.1.2 2.1.5 3.1.1.3 0 .6-.2.8l-1.9 1.4z"/></svg>
+          <span class="ic-btn-label" id="icDeclineLabel">Decline</span>
+        </button>
       </div>
     </div>
   </div>
@@ -516,6 +526,6 @@
   <script src="js/contact-form.js?v=work-1" defer></script>
   <script src="js/physics-pills.js?v=performance-10" defer></script>
   <script src="js/main.js?v=work-8" defer></script>
-  <script src="js/incoming-call.js?v=call-6" defer></script>
+  <script src="js/incoming-call.js?v=call-8" defer></script>
 </body>
 </html>

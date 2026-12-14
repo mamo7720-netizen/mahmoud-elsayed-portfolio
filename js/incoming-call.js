@@ -1,27 +1,30 @@
 /* ==========================================================================
-   INTERACTIVE INCOMING CALL
-   Isolated contact-section component. GSAP is already loaded by the page;
-   this file degrades to instant state changes if it is unavailable.
+   INTERACTIVE INCOMING CALL — widget first, pop-up on click
+   The floating widget arrives ten seconds after load; clicking it opens the
+   call pop-up (it never opens on its own). GSAP (already loaded by the page)
+   handles the entrance and the decline shake; everything degrades gracefully
+   when it is unavailable. No audio is used anywhere.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const root = document.getElementById("incomingCall");
-  if (!root) return;
-
   const modal = document.getElementById("icModal");
+  if (!modal) return;
+
+  const root = document.getElementById("incomingCall");
   const floatEl = document.getElementById("icFloat");
   const trigger = document.getElementById("icTrigger");
+  const card = modal.querySelector(".ic-card");
   const closeBtn = document.getElementById("icClose");
   const overlay = document.getElementById("icOverlay");
   const answerBtn = document.getElementById("icAnswer");
+  const answerLabel = document.getElementById("icAnswerLabel");
   const declineBtn = document.getElementById("icDecline");
   const actionsEl = document.getElementById("icActions");
   const noteEl = document.getElementById("icNote");
-  const contactSection = document.getElementById("contact");
 
-  if (!modal || !floatEl || !trigger || !closeBtn || !answerBtn || !declineBtn || !actionsEl || !noteEl) {
+  if (!root || !floatEl || !trigger || !card || !closeBtn || !answerBtn || !declineBtn || !actionsEl || !noteEl) {
     return;
   }
 
@@ -39,12 +42,15 @@
     return !!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
   }
 
-  const WHATSAPP_NUMBER = (root.getAttribute("data-whatsapp-number") || "").replace(/\D/g, "");
+  const WHATSAPP_NUMBER = (modal.getAttribute("data-whatsapp-number") || "").replace(/\D/g, "");
   const WHATSAPP_MESSAGE =
     "Hi Mahmoud, I found your portfolio and I'd like to talk about a design and branding project for my brand.";
   const WHATSAPP_URL = WHATSAPP_NUMBER
     ? "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WHATSAPP_MESSAGE)
     : "";
+
+  /* The widget rings in ten seconds after the page is opened. */
+  const WIDGET_DELAY = 10000;
 
   const MOBILE_PUSHES = [
     { x: 54, y: -34, note: "Not so fast." },
@@ -74,14 +80,16 @@
     avoidIdleTimer: 0,
     disableTimer: 0,
     answerTimer: 0,
+    revealTimer: 0,
+    entranceTl: null,
+    cardShake: null,
     lastFocus: null,
     dragging: false,
     dragMoved: false,
     dragPointer: null,
     dragStartX: 0,
     dragStartY: 0,
-    dragRaw: 0,
-    dragOffset: 0
+    dragRaw: 0
   };
 
   let quickX = null;
@@ -164,6 +172,15 @@
     });
   }
 
+  function vibrate(pattern) {
+    if (typeof navigator.vibrate !== "function") return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (error) {
+      /* Some browsers expose it but block it without a user gesture. */
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* Scroll lock                                                         */
   /* ------------------------------------------------------------------ */
@@ -178,6 +195,65 @@
   function unlockScroll() {
     document.body.classList.remove("ic-modal-open");
     document.body.style.paddingRight = savedBodyPadding;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Entrance                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function playEntrance() {
+    const pieces = card.querySelectorAll("[data-ic-in]");
+
+    if (!hasGsap || reduceMotion) {
+      if (hasGsap) gsap.set([card].concat(Array.from(pieces)), { clearProps: "opacity,transform" });
+      return;
+    }
+
+    if (state.entranceTl) state.entranceTl.kill();
+    if (state.cardShake) state.cardShake.kill();
+
+    gsap.set(card, { opacity: 0, y: 30, scale: 0.93 });
+    gsap.set(pieces, { opacity: 0, y: 16 });
+
+    const tl = gsap.timeline();
+    state.entranceTl = tl;
+    tl.to(card, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.64,
+      ease: "power3.out"
+    }).to(
+      pieces,
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        stagger: 0.07,
+        ease: "power2.out"
+      },
+      0.12
+    );
+  }
+
+  /* A quick physical shake of the whole card whenever decline is pressed. */
+  function shakeCard() {
+    if (!hasGsap || reduceMotion) return;
+
+    if (state.cardShake) state.cardShake.kill();
+
+    state.cardShake = gsap
+      .timeline({
+        onComplete: function () {
+          state.cardShake = null;
+          gsap.set(card, { x: 0 });
+        }
+      })
+      .to(card, { x: -10, duration: 0.07, ease: "power2.out" })
+      .to(card, { x: 8, duration: 0.07, ease: "power2.inOut" })
+      .to(card, { x: -6, duration: 0.07, ease: "power2.inOut" })
+      .to(card, { x: 4, duration: 0.07, ease: "power2.inOut" })
+      .to(card, { x: 0, duration: 0.1, ease: "power2.out" });
   }
 
   /* ------------------------------------------------------------------ */
@@ -210,7 +286,7 @@
   }
 
   function onMouseMove(event) {
-    if (!state.open || state.stage !== 0 || state.declineDisabled || state.dragging) return;
+    if (!state.open || state.stage !== 0 || state.declineDisabled) return;
     if (!state.restCenter || !quickX || !quickY) return;
 
     const dx = event.clientX - state.restCenter.x;
@@ -274,6 +350,9 @@
 
   function onDeclineClick() {
     if (!state.open || state.declineDisabled) return;
+
+    shakeCard();
+    vibrate(28);
 
     if (isCoarse() && state.stage === 0 && state.mobilePush < MOBILE_PUSHES.length) {
       mobilePush();
@@ -387,6 +466,7 @@
     declineBtn.disabled = true;
     declineBtn.setAttribute("aria-disabled", "true");
     declineBtn.classList.add("is-disabled");
+    vibrate([40, 50, 90]);
 
     killTweens(declineBtn);
     if (hasGsap && !reduceMotion) {
@@ -419,12 +499,12 @@
     state.answering = true;
 
     answerBtn.classList.add("is-connecting");
-    answerBtn.textContent = "Connecting…";
+    if (answerLabel) answerLabel.textContent = "Connecting…";
 
     if (!WHATSAPP_URL) {
       state.answering = false;
       answerBtn.classList.remove("is-connecting");
-      answerBtn.textContent = "Answer";
+      if (answerLabel) answerLabel.textContent = "Answer";
       setNote("WhatsApp number is not configured yet.");
       return;
     }
@@ -437,7 +517,7 @@
       state.answering = false;
       if (!state.open) return;
       answerBtn.classList.remove("is-connecting");
-      answerBtn.textContent = "Answer";
+      if (answerLabel) answerLabel.textContent = "Answer";
       if (!state.declineDisabled) setNote("");
       else setNote("Decline limit reached — answer.");
     }, 1600);
@@ -467,7 +547,7 @@
     state.restCenter = null;
 
     setNote("");
-    answerBtn.textContent = "Answer";
+    if (answerLabel) answerLabel.textContent = "Answer";
     answerBtn.disabled = false;
     answerBtn.classList.remove("is-connecting", "is-glow");
     declineBtn.disabled = false;
@@ -500,16 +580,18 @@
     modal.setAttribute("aria-hidden", "false");
     trigger.setAttribute("aria-expanded", "true");
 
-    const items = focusableIn(modal);
-    (items[0] || closeBtn).focus({ preventScroll: true });
+    playEntrance();
+    vibrate([90, 70, 90]);
 
-    // Wait for the 0.34s card entrance before measuring the resting centre.
+    closeBtn.focus({ preventScroll: true });
+
+    // Wait for the entrance to settle before measuring the resting centre.
     state.restTimer = window.setTimeout(function () {
       state.restTimer = 0;
       if (!state.open) return;
       captureRestCenter();
       startAvoidance();
-    }, 380);
+    }, 720);
   }
 
   function closeModal() {
@@ -518,27 +600,41 @@
 
     stopAvoidance();
     clearTimers();
+    if (state.entranceTl) { state.entranceTl.kill(); state.entranceTl = null; }
+    if (state.cardShake) { state.cardShake.kill(); state.cardShake = null; }
+
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     trigger.setAttribute("aria-expanded", "false");
     unlockScroll();
 
-    killTweens(answerBtn);
-    killTweens(declineBtn);
-    if (hasGsap) gsap.killTweensOf(floatEl);
-
     resetGame();
 
-    // Always return focus to the trigger that opened the card.
-    const focusTarget = trigger || state.lastFocus;
-    if (focusTarget && typeof focusTarget.focus === "function") {
+    // Return focus to the widget that opened the call.
+    const focusTarget = trigger && trigger.isConnected ? trigger : state.lastFocus;
+    if (focusTarget && focusTarget.isConnected && typeof focusTarget.focus === "function") {
       focusTarget.focus({ preventScroll: true });
+    } else if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
     }
   }
 
   /* ------------------------------------------------------------------ */
-  /* Floating trigger drag                                               */
+  /* Widget arrival + drag                                               */
   /* ------------------------------------------------------------------ */
+
+  function revealWidget() {
+    root.classList.add("is-visible");
+    trigger.setAttribute("aria-expanded", "false");
+  }
+
+  function scheduleReveal() {
+    if (state.revealTimer || root.classList.contains("is-visible")) return;
+    state.revealTimer = window.setTimeout(function () {
+      state.revealTimer = 0;
+      revealWidget();
+    }, WIDGET_DELAY);
+  }
 
   function initDrag() {
     function onDragMove(event) {
@@ -557,7 +653,6 @@
         x *= k;
         y *= k;
       }
-      state.dragOffset = Math.hypot(x, y);
 
       if (hasGsap) gsap.set(floatEl, { x: x, y: y });
       else floatEl.style.transform = "translate3d(" + x + "px," + y + "px,0)";
@@ -587,7 +682,6 @@
         } else {
           floatEl.style.transform = "";
         }
-        state.dragOffset = 0;
       }
     }
 
@@ -626,12 +720,12 @@
           state.dragMoved = false;
           return;
         }
+        if (!root.classList.contains("is-visible")) return;
         openModal();
       },
       true
     );
   }
-
 
   /* ------------------------------------------------------------------ */
   /* Keyboard + focus management                                         */
@@ -670,51 +764,19 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Section visibility — the call arrives in the final section          */
-  /* ------------------------------------------------------------------ */
-
-  function initVisibility() {
-    if (!contactSection || !("IntersectionObserver" in window)) {
-      root.classList.add("is-visible");
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            root.classList.add("is-visible");
-          } else if (!state.open) {
-            root.classList.remove("is-visible");
-            if (hasGsap) {
-              gsap.to(floatEl, { x: 0, y: 0, duration: 0.3, ease: "power2.out", overwrite: "auto" });
-            } else {
-              floatEl.style.transform = "";
-            }
-            state.dragOffset = 0;
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(contactSection);
-  }
-
-  /* ------------------------------------------------------------------ */
   /* Boot                                                                */
   /* ------------------------------------------------------------------ */
 
   function init() {
     if (!WHATSAPP_NUMBER) {
       // Keep the experience usable without inventing a real phone number.
-      console.warn("[incoming-call] No WhatsApp number configured on #incomingCall.");
+      console.warn("[incoming-call] No WhatsApp number configured on #icModal.");
     }
 
     resetGame();
-    initDrag();
     initKeyboard();
-    initVisibility();
+    initDrag();
+    scheduleReveal();
 
     answerBtn.addEventListener("click", onAnswer);
     declineBtn.addEventListener("click", onDeclineClick);
@@ -725,9 +787,13 @@
     window.addEventListener("pagehide", function () {
       stopAvoidance();
       clearTimers();
+      if (state.revealTimer) { clearTimeout(state.revealTimer); state.revealTimer = 0; }
+      if (state.entranceTl) { state.entranceTl.kill(); state.entranceTl = null; }
+      if (state.cardShake) { state.cardShake.kill(); state.cardShake = null; }
       if (hasGsap) {
         gsap.killTweensOf(answerBtn);
         gsap.killTweensOf(declineBtn);
+        gsap.killTweensOf(card);
         gsap.killTweensOf(floatEl);
       }
     });
