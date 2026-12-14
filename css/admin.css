@@ -17,12 +17,12 @@
   --cms-ok: #12855b;
   --cms-serif: "Instrument Serif", Georgia, serif;
   --cms-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --cms-font-ar-sans: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+  --cms-font-ar-sans: "IBM Plex Sans Arabic", sans-serif;
   --cms-font-ar-serif: "Markazi Text", "Alexandria", serif;
   --cms-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* RTL/LTR support */
-  body[dir="rtl"] { --cms-sans: "Alexandria", -apple-system, BlinkMacSystemFont, sans-serif; --cms-serif: "Markazi Text", Georgia, serif; }
+  body[dir="rtl"] { --cms-sans: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif; --cms-serif: "Markazi Text", Georgia, serif; }
   body[dir="ltr"] { --cms-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; --cms-serif: "Instrument Serif", Georgia, serif; }
   --cms-shadow: 0 1px 2px rgba(11, 13, 20, 0.04), 0 12px 40px -24px rgba(11, 13, 20, 0.28);
 }
