@@ -143,14 +143,23 @@ img {
   position: fixed;
   top: 0;
   left: 0;
+  opacity: 0;
   pointer-events: none;
   z-index: 9999;
-  display: none !important;
   transition: opacity 0.3s ease;
 }
 
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring { display: none; }
+}
+
 .cursor-dot {
-  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
 }
 
 .cursor-ring {

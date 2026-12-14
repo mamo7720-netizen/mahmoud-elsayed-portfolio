@@ -46,7 +46,7 @@
   function record(pathSuffix) {
     const ctx = projectContext();
     const row = {
-      path: (location.pathname.split("/").pop() || "index.html").slice(0, 460) + (pathSuffix || ""),
+      path: ((location.pathname || "/") + (pathSuffix || "")).slice(0, 500),
       project_id: ctx.projectId,
       project_slug: ctx.projectSlug,
       referrer_host: referrerHost(),
